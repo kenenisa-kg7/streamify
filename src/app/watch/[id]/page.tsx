@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import MovieCard from "@/components/MovieCard";
+import { useToast } from "@/components/ToastProvider";
 import { Movie, Video, Cast } from "@/types";
 import {
   getMovieDetails,
@@ -18,6 +19,7 @@ import { updateWatchProgress } from "@/lib/watchHistory";
 export default function WatchPage() {
   const params = useParams();
   const router = useRouter();
+  const { showToast } = useToast();
   const movieId = Number(params.id);
 
   const [movie, setMovie] = useState<Movie | null>(null);
@@ -79,8 +81,10 @@ export default function WatchPage() {
     try {
       await updateWatchProgress(movieId, activeProfile.id, 100);
       setMarkedWatched(true);
+      showToast("Marked as watched", "success");
     } catch (err) {
       console.error("Failed to mark as watched:", err);
+      showToast("Couldn't mark as watched. Please try again.", "error");
     }
   }
 
@@ -112,11 +116,13 @@ export default function WatchPage() {
     <main style={{ minHeight: "100vh", background: "#141414" }}>
 
       {/* Top bar */}
-      <div style={{
-        position: "fixed", top: 0, left: 0, right: 0, zIndex: 100,
-        padding: "20px 48px",
-        background: "linear-gradient(to bottom, rgba(0,0,0,0.8), transparent)"
-      }}>
+      <div
+        className="watch-topbar"
+        style={{
+          position: "fixed", top: 0, left: 0, right: 0, zIndex: 100,
+          background: "linear-gradient(to bottom, rgba(0,0,0,0.8), transparent)"
+        }}
+      >
         <Link href="/browse" style={{ textDecoration: "none" }}>
           <h1 style={{ color: "#e50914", fontSize: "24px", fontWeight: 900 }}>STREAMIFY</h1>
         </Link>
@@ -151,7 +157,10 @@ export default function WatchPage() {
       )}
 
       {/* Backdrop hero */}
-      <div style={{ position: "relative", height: "70vh", width: "100%" }}>
+      <div
+        className="watch-hero"
+        style={{ position: "relative", width: "100%" }}
+      >
         <div style={{
           position: "absolute", inset: 0,
           backgroundImage: `url(${backdropUrl})`,
@@ -161,20 +170,17 @@ export default function WatchPage() {
           position: "absolute", inset: 0,
           background: "linear-gradient(to top, #141414 0%, transparent 60%)"
         }} />
-        <div style={{
-          position: "absolute", inset: 0,
-          background: "linear-gradient(to right, rgba(20,20,20,0.9) 0%, transparent 60%)"
-        }} />
+        <div className="watch-side-gradient" style={{ position: "absolute", inset: 0 }} />
 
         {/* Content over backdrop */}
-        <div style={{
-          position: "absolute", bottom: "8%", left: "48px",
-          maxWidth: "600px", zIndex: 10
-        }}>
-          <h1 style={{
-            color: "#ffffff", fontSize: "44px", fontWeight: 900,
-            marginBottom: "16px", lineHeight: 1.1
-          }}>
+        <div className="watch-content">
+          <h1
+            className="watch-title"
+            style={{
+              color: "#ffffff", fontWeight: 900,
+              marginBottom: "16px", lineHeight: 1.1
+            }}
+          >
             {movie.title}
           </h1>
 
@@ -193,20 +199,23 @@ export default function WatchPage() {
             )}
           </div>
 
-          <p style={{ color: "#e5e5e5", fontSize: "16px", lineHeight: 1.6, marginBottom: "24px" }}>
+          <p
+            className="watch-overview"
+            style={{ color: "#e5e5e5", lineHeight: 1.6, marginBottom: "24px" }}
+          >
             {movie.overview}
           </p>
 
-          <div style={{ display: "flex", gap: "12px" }}>
+          <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
             <button
+              className="hero-btn"
               onClick={() => setShowTrailer(true)}
               disabled={!trailer}
               style={{
                 display: "flex", alignItems: "center", gap: "8px",
-                padding: "12px 28px",
                 background: trailer ? "#ffffff" : "#666",
                 color: "#000000", border: "none", borderRadius: "4px",
-                fontSize: "16px", fontWeight: 700,
+                fontWeight: 700,
                 cursor: trailer ? "pointer" : "not-allowed"
               }}
             >
@@ -217,24 +226,25 @@ export default function WatchPage() {
             </button>
 
             <button
+              className="hero-btn"
               onClick={() => router.back()}
               style={{
-                padding: "12px 28px", background: "rgba(109,109,110,0.7)",
+                background: "rgba(109,109,110,0.7)",
                 color: "#ffffff", border: "none", borderRadius: "4px",
-                fontSize: "16px", fontWeight: 700, cursor: "pointer"
+                fontWeight: 700, cursor: "pointer"
               }}
             >
               ← Back
             </button>
 
             <button
+              className="hero-btn"
               onClick={handleMarkAsWatched}
               disabled={markedWatched}
               style={{
-                padding: "12px 28px",
                 background: markedWatched ? "#2d5a2d" : "rgba(109,109,110,0.7)",
                 color: "#ffffff", border: "none", borderRadius: "4px",
-                fontSize: "16px", fontWeight: 700,
+                fontWeight: 700,
                 cursor: markedWatched ? "default" : "pointer"
               }}
             >
@@ -246,7 +256,7 @@ export default function WatchPage() {
 
       {/* Cast section */}
       {cast.length > 0 && (
-        <div style={{ padding: "40px 48px" }}>
+        <div className="page-x" style={{ paddingTop: "40px", paddingBottom: "40px" }}>
           <h2 style={{ color: "#ffffff", fontSize: "24px", fontWeight: 700, marginBottom: "20px" }}>
             Cast & Crew
           </h2>
@@ -275,7 +285,7 @@ export default function WatchPage() {
 
       {/* Similar movies */}
       {similar.length > 0 && (
-        <div style={{ padding: "0 48px 64px" }}>
+        <div className="page-x" style={{ paddingBottom: "64px" }}>
           <h2 style={{ color: "#ffffff", fontSize: "24px", fontWeight: 700, marginBottom: "20px" }}>
             More Like This
           </h2>

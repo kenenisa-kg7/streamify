@@ -6,7 +6,10 @@ import { getToken } from "@/lib/auth";
 import {
   fetchProfiles,
   createProfile,
+  deleteProfile,
   saveActiveProfile,
+  getActiveProfile,
+  clearActiveProfile,
   Profile,
 } from "@/lib/profiles";
 
@@ -18,21 +21,18 @@ export default function ProfilesPage() {
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [managing, setManaging] = useState(false);
 
-  // Add-profile form state
   const [showAddForm, setShowAddForm] = useState(false);
   const [newName, setNewName] = useState("");
   const [newAvatar, setNewAvatar] = useState(AVATAR_OPTIONS[0]);
   const [creating, setCreating] = useState(false);
 
-  // Auth guard + initial load
   useEffect(() => {
-    const token = getToken();
-    if (!token) {
+    if (!getToken()) {
       router.push("/login");
       return;
     }
-
     fetchProfiles()
       .then((data) => setProfiles(data))
       .catch((err) => setError(err instanceof Error ? err.message : "Failed to load profiles"))
@@ -44,15 +44,26 @@ export default function ProfilesPage() {
     router.push("/browse");
   }
 
+  async function handleDeleteProfile(profile: Profile) {
+    if (!window.confirm(`Delete "${profile.name}" and its saved lists?`)) return;
+    setError("");
+    try {
+      await deleteProfile(profile.id);
+      if (getActiveProfile()?.id === profile.id) clearActiveProfile();
+      setProfiles((prev) => prev.filter((p) => p.id !== profile.id));
+      if (profiles.length === 1) setManaging(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete profile");
+    }
+  }
+
   async function handleCreateProfile(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-
     if (!newName.trim()) {
       setError("Profile name is required.");
       return;
     }
-
     setCreating(true);
     try {
       const profile = await createProfile(newName.trim(), newAvatar);
@@ -82,53 +93,27 @@ export default function ProfilesPage() {
       </h1>
 
       {error && (
-        <div
-          style={{
-            background: "#e50914",
-            color: "#ffffff",
-            padding: "10px 16px",
-            borderRadius: "4px",
-            marginTop: "16px",
-            fontSize: "14px",
-          }}
-        >
+        <div style={{ background: "#e50914", color: "#fff", padding: "10px 16px", borderRadius: "4px", marginTop: "16px", fontSize: "14px" }}>
           {error}
         </div>
       )}
 
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "24px",
-          justifyContent: "center",
-          marginTop: "40px",
-          maxWidth: "700px",
-        }}
-      >
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "24px", justifyContent: "center", marginTop: "40px", maxWidth: "700px" }}>
         {profiles.map((profile) => (
           <button
             key={profile.id}
-            onClick={() => handleSelectProfile(profile)}
+            onClick={() => (managing ? handleDeleteProfile(profile) : handleSelectProfile(profile))}
             style={profileCardStyle}
           >
             <div style={avatarCircleStyle}>{profile.avatar}</div>
             <span style={{ color: "#e5e5e5", fontSize: "16px" }}>{profile.name}</span>
+            {managing && <span style={{ color: "#e50914", fontSize: "14px" }}>Delete</span>}
           </button>
         ))}
 
-        {/* Add profile tile — only show if under the 5-profile limit */}
-        {profiles.length < 5 && (
+        {profiles.length < 5 && !managing && (
           <button onClick={() => setShowAddForm(true)} style={profileCardStyle}>
-            <div
-              style={{
-                ...avatarCircleStyle,
-                background: "#222",
-                border: "2px dashed #555",
-                fontSize: "32px",
-                color: "#888",
-              }}
-            >
+            <div style={{ ...avatarCircleStyle, background: "#222", border: "2px dashed #555", fontSize: "32px", color: "#888" }}>
               +
             </div>
             <span style={{ color: "#888", fontSize: "16px" }}>Add Profile</span>
@@ -136,38 +121,29 @@ export default function ProfilesPage() {
         )}
       </div>
 
-      {/* Add profile form, shown as a simple inline panel */}
+      {profiles.length > 0 && (
+        <button
+          onClick={() => { setManaging((m) => !m); setShowAddForm(false); }}
+          style={{ marginTop: "32px", padding: "10px 24px", background: "transparent", color: "#e5e5e5", border: "1px solid #666", cursor: "pointer" }}
+        >
+          {managing ? "Done" : "Manage Profiles"}
+        </button>
+      )}
+
       {showAddForm && (
         <form
           onSubmit={handleCreateProfile}
-          style={{
-            marginTop: "40px",
-            background: "rgba(0,0,0,0.85)",
-            padding: "32px",
-            borderRadius: "8px",
-            width: "100%",
-            maxWidth: "400px",
-            display: "flex",
-            flexDirection: "column",
-            gap: "16px",
-          }}
+          style={{ marginTop: "40px", background: "rgba(0,0,0,0.85)", padding: "32px", borderRadius: "8px", width: "100%", maxWidth: "400px", display: "flex", flexDirection: "column", gap: "16px" }}
         >
           <h2 style={{ color: "#fff", fontSize: "20px", marginBottom: "4px" }}>New Profile</h2>
 
           <input
             type="text"
             placeholder="Profile name"
+            maxLength={30}
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            style={{
-              padding: "14px",
-              background: "#333",
-              border: "1px solid #444",
-              borderRadius: "4px",
-              color: "#fff",
-              fontSize: "15px",
-              outline: "none",
-            }}
+            style={{ padding: "14px", background: "#333", border: "1px solid #444", borderRadius: "4px", color: "#fff", fontSize: "15px" }}
           />
 
           <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
@@ -176,14 +152,7 @@ export default function ProfilesPage() {
                 key={emoji}
                 type="button"
                 onClick={() => setNewAvatar(emoji)}
-                style={{
-                  fontSize: "24px",
-                  padding: "8px",
-                  borderRadius: "6px",
-                  background: newAvatar === emoji ? "#e50914" : "#333",
-                  border: "none",
-                  cursor: "pointer",
-                }}
+                style={{ fontSize: "24px", padding: "8px", borderRadius: "6px", background: newAvatar === emoji ? "#e50914" : "#333", border: "none", cursor: "pointer" }}
               >
                 {emoji}
               </button>
@@ -194,31 +163,14 @@ export default function ProfilesPage() {
             <button
               type="submit"
               disabled={creating}
-              style={{
-                flex: 1,
-                padding: "12px",
-                background: creating ? "#999" : "#e50914",
-                color: "#fff",
-                border: "none",
-                borderRadius: "4px",
-                fontWeight: 700,
-                cursor: creating ? "not-allowed" : "pointer",
-              }}
+              style={{ flex: 1, padding: "12px", background: creating ? "#999" : "#e50914", color: "#fff", border: "none", borderRadius: "4px", fontWeight: 700, cursor: creating ? "not-allowed" : "pointer" }}
             >
               {creating ? "Creating..." : "Create"}
             </button>
             <button
               type="button"
               onClick={() => setShowAddForm(false)}
-              style={{
-                flex: 1,
-                padding: "12px",
-                background: "transparent",
-                color: "#e5e5e5",
-                border: "1px solid #444",
-                borderRadius: "4px",
-                cursor: "pointer",
-              }}
+              style={{ flex: 1, padding: "12px", background: "transparent", color: "#e5e5e5", border: "1px solid #444", borderRadius: "4px", cursor: "pointer" }}
             >
               Cancel
             </button>

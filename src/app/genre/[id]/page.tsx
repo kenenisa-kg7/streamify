@@ -1,21 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import MovieCard from "@/components/MovieCard";
-import SearchBar from "@/components/SearchBar";
+import Navbar from "@/components/Navbar";
+import RowSkeleton from "@/components/RowSkeleton";
+import { useToast } from "@/components/ToastProvider";
 import { Movie } from "@/types";
 import { getMoviesByGenre } from "@/lib/tmdb";
-import { getToken, getStoredUser, logout } from "@/lib/auth";
+import { getToken } from "@/lib/auth";
 import { getActiveProfile } from "@/lib/profiles";
 import { fetchWatchlist, addToWatchlist, removeFromWatchlist } from "@/lib/watchlist";
 import { fetchFavorites, addToFavorites, removeFromFavorites } from "@/lib/favorites";
-import RowSkeleton from "@/components/RowSkeleton";
+
 export default function GenrePage() {
   const params = useParams();
   const searchParams = useSearchParams();
   const router = useRouter();
+  const { showToast } = useToast();
 
   const genreId = Number(params.id);
   const genreName = searchParams.get("name") || "Genre";
@@ -23,7 +25,6 @@ export default function GenrePage() {
   const [movies, setMovies] = useState<Movie[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [user, setUser] = useState<{ name: string; email: string } | null>(null);
   const [watchlistIds, setWatchlistIds] = useState<Set<number>>(new Set());
   const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set());
 
@@ -55,8 +56,6 @@ export default function GenrePage() {
       return;
     }
 
-    setUser(getStoredUser());
-
     fetchWatchlist(activeProfile.id)
       .then((items) => setWatchlistIds(new Set(items.map((i) => i.movieId))))
       .catch((err) => console.error("Failed to load watchlist:", err));
@@ -79,12 +78,15 @@ export default function GenrePage() {
           next.delete(movieId);
           return next;
         });
+        showToast("Removed from My List", "success");
       } else {
         await addToWatchlist(movieId, activeProfile.id);
         setWatchlistIds((prev) => new Set(prev).add(movieId));
+        showToast("Added to My List", "success");
       }
     } catch (err) {
       console.error("Failed to toggle watchlist:", err);
+      showToast("Couldn't update My List. Please try again.", "error");
     }
   }
 
@@ -101,102 +103,67 @@ export default function GenrePage() {
           next.delete(movieId);
           return next;
         });
+        showToast("Removed from Favorites", "success");
       } else {
         await addToFavorites(movieId, activeProfile.id);
         setFavoriteIds((prev) => new Set(prev).add(movieId));
+        showToast("Added to Favorites", "success");
       }
     } catch (err) {
       console.error("Failed to toggle favorite:", err);
+      showToast("Couldn't update Favorites. Please try again.", "error");
     }
   }
 
- if (loading) {
-  return (
-    <main style={{ minHeight: "100vh", background: "#141414", padding: "100px 48px 40px" }}>
-      <RowSkeleton cardCount={10} />
-    </main>
-  );
-}
-
-  if (error) {
-    return (
-      <main style={pageStyle}>
-        <p style={{ color: "#e50914", fontSize: "18px" }}>{error}</p>
-      </main>
-    );
-  }
-
+  // The navbar stays visible in every state, so it never vanishes and pops back in.
   return (
     <main style={{ minHeight: "100vh", background: "#141414" }}>
+      <Navbar variant="solid" />
 
-      <nav style={{
-        display: "flex", alignItems: "center", justifyContent: "space-between",
-        padding: "16px 48px",
-        background: "rgba(0,0,0,0.9)",
-      }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "32px" }}>
-          <Link href="/browse" style={{ textDecoration: "none" }}>
-            <h1 style={{ color: "#e50914", fontSize: "24px", fontWeight: 900 }}>STREAMIFY</h1>
-          </Link>
-          <Link href="/browse" style={{ color: "#e5e5e5", fontSize: "14px", textDecoration: "none" }}>
-            Home
-          </Link>
+      {loading ? (
+        <div className="page-x" style={{ paddingTop: "40px", paddingBottom: "40px" }}>
+          <RowSkeleton cardCount={10} />
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-          <SearchBar />
-          {user && (
-            <span style={{ color: "#e5e5e5", fontSize: "14px" }}>{user.name}</span>
-          )}
-          <button
-            onClick={() => {
-              logout();
-              router.push("/login");
-            }}
+      ) : error ? (
+        <div
+          className="page-x"
+          style={{ paddingTop: "80px", paddingBottom: "40px", textAlign: "center" }}
+        >
+          <p style={{ color: "#e50914", fontSize: "18px" }}>{error}</p>
+        </div>
+      ) : (
+        <div className="page-x" style={{ paddingTop: "40px", paddingBottom: "40px" }}>
+          <h1
             style={{
-              background: "transparent",
-              border: "1px solid #444",
-              borderRadius: "4px",
-              color: "#e5e5e5",
-              padding: "6px 14px",
-              fontSize: "13px",
-              cursor: "pointer",
+              color: "#ffffff",
+              fontSize: "28px",
+              fontWeight: 700,
+              marginBottom: "24px",
             }}
           >
-            Logout
-          </button>
+            {genreName}
+          </h1>
+
+          {movies.length === 0 ? (
+            <p style={{ color: "#9ca3af", fontSize: "16px" }}>
+              No movies found in this genre.
+            </p>
+          ) : (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+              {movies.map((movie) => (
+                <MovieCard
+                  key={movie.id}
+                  movie={movie}
+                  isInWatchlist={watchlistIds.has(movie.id)}
+                  onToggleWatchlist={handleToggleWatchlist}
+                  isFavorite={favoriteIds.has(movie.id)}
+                  onToggleFavorite={handleToggleFavorite}
+                />
+              ))}
+            </div>
+          )}
         </div>
-      </nav>
-
-      <div style={{ padding: "40px 48px" }}>
-        <h1 style={{ color: "#ffffff", fontSize: "28px", fontWeight: 700, marginBottom: "24px" }}>
-          {genreName}
-        </h1>
-
-        {movies.length === 0 ? (
-          <p style={{ color: "#9ca3af", fontSize: "16px" }}>No movies found in this genre.</p>
-        ) : (
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
-            {movies.map((movie) => (
-              <MovieCard
-                key={movie.id}
-                movie={movie}
-                isInWatchlist={watchlistIds.has(movie.id)}
-                onToggleWatchlist={handleToggleWatchlist}
-                isFavorite={favoriteIds.has(movie.id)}
-                onToggleFavorite={handleToggleFavorite}
-              />
-            ))}
-          </div>
-        )}
-      </div>
+      )}
     </main>
   );
 }
-
-const pageStyle: React.CSSProperties = {
-  minHeight: "100vh",
-  background: "#141414",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-};

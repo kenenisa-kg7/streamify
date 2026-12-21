@@ -38,3 +38,115 @@ body {
 .skeleton-pulse {
   animation: pulse 1.5s ease-in-out infinite;
 }
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.toast-item {
+  animation: toast-in 0.25s ease-out;
+  pointer-events: auto;
+}
+
+@media (max-width: 600px) {
+  .toast-container {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+  }
+}
+/* Shared layout helper: side padding that shrinks on phones */
+.page-x {
+  padding-left: 48px;
+  padding-right: 48px;
+}
+
+/* Navbar */
+.nav-bar {
+  padding: 16px 48px;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.nav-toggle {
+  display: none;
+}
+
+.nav-mobile-menu {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .page-x {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .nav-bar {
+    padding: 12px 16px;
+  }
+
+  .nav-links {
+    display: none;
+  }
+
+  .nav-desktop-only {
+    display: none;
+  }
+
+  .nav-toggle {
+    display: inline-flex;
+  }
+
+  .nav-mobile-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    background: rgba(20, 20, 20, 0.98);
+    border-top: 1px solid #333;
+  }
+}
+.hero-banner { height: 80vh; min-height: 480px; }
+.hero-side-gradient { background: linear-gradient(to right, rgba(20,20,20,0.9), transparent 60%); }
+.hero-content { bottom: 10%; left: 48px; max-width: 550px; }
+.hero-title { font-size: 48px; }
+.hero-overview { font-size: 16px; }
+.hero-btn { padding: 12px 28px; font-size: 16px; }
+
+@media (max-width: 768px) {
+  .hero-content { left: 16px; right: 16px; }
+  .hero-title { font-size: 30px; }
+  .hero-overview { font-size: 14px; }
+  .hero-btn { padding: 10px 20px; font-size: 14px; }
+}
+/* Watch page */
+.watch-topbar { padding: 20px 48px; }
+.watch-hero { height: 70vh; min-height: 480px; }
+.watch-side-gradient { background: linear-gradient(to right, rgba(20,20,20,0.9), transparent 60%); }
+.watch-content { position: absolute; bottom: 8%; left: 48px; max-width: 600px; z-index: 10; }
+.watch-title { font-size: 44px; }
+.watch-overview { font-size: 16px; }
+
+@media (max-width: 768px) {
+  .watch-topbar { padding: 14px 16px; }
+  .watch-hero { height: auto; min-height: 560px; }
+  .watch-content { left: 16px; right: 16px; max-width: none; bottom: 5%; }
+  .watch-title { font-size: 30px; }
+  .watch-overview { font-size: 14px; }
+}

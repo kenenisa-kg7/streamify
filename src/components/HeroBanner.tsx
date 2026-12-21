@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useRouter } from "next/navigation";
 import { Movie } from "@/types";
 import { IMAGE_URL } from "@/lib/tmdb";
 
@@ -8,7 +9,14 @@ interface HeroBannerProps {
   movie: Movie | null;
 }
 
+const buttonStyle = {
+  display: "flex", alignItems: "center", gap: "8px",
+  border: "none", borderRadius: "4px", fontWeight: 700, cursor: "pointer",
+};
+
 export default function HeroBanner({ movie }: HeroBannerProps) {
+  const router = useRouter();
+
   if (!movie) {
     return (
       <div style={{
@@ -20,102 +28,63 @@ export default function HeroBanner({ movie }: HeroBannerProps) {
     );
   }
 
-  const backdropUrl = `${IMAGE_URL}/original${movie.backdrop_path}`;
-
-  // Trim overview so it doesn't overflow
-  const shortOverview = movie.overview.length > 200
+  const overview = movie.overview.length > 200
     ? movie.overview.slice(0, 200) + "..."
     : movie.overview;
 
   return (
-    <div style={{
-      position: "relative",
-      height: "80vh",
-      width: "100%",
-      color: "#ffffff"
-    }}>
-
-      {/* Backdrop image */}
+    <div className="hero-banner" style={{ position: "relative", width: "100%", color: "#ffffff" }}>
       <div style={{
         position: "absolute", inset: 0,
-        backgroundImage: `url(${backdropUrl})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center top",
+        backgroundImage: `url(${IMAGE_URL}/original${movie.backdrop_path})`,
+        backgroundSize: "cover", backgroundPosition: "center top",
       }} />
-
-      {/* Gradient overlays for readability */}
       <div style={{
         position: "absolute", inset: 0,
         background: "linear-gradient(to top, #141414 0%, transparent 50%)"
       }} />
-      <div style={{
-        position: "absolute", inset: 0,
-        background: "linear-gradient(to right, rgba(20,20,20,0.9) 0%, transparent 60%)"
-      }} />
+      <div className="hero-side-gradient" style={{ position: "absolute", inset: 0 }} />
 
-      {/* Content */}
       <motion.div
+        className="hero-content"
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        style={{
-          position: "absolute",
-          bottom: "10%",
-          left: "48px",
-          maxWidth: "550px",
-          zIndex: 10
-        }}
+        style={{ position: "absolute", zIndex: 10 }}
       >
-        <h1 style={{
-          fontSize: "48px", fontWeight: 900,
-          marginBottom: "16px", lineHeight: 1.1,
+        <h1 className="hero-title" style={{
+          fontWeight: 900, marginBottom: "16px", lineHeight: 1.1,
           textShadow: "2px 2px 8px rgba(0,0,0,0.6)"
         }}>
           {movie.title}
         </h1>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "16px" }}>
-          <span style={{ color: "#46d369", fontWeight: 700, fontSize: "15px" }}>
-            ★ {movie.vote_average?.toFixed(1)}
-          </span>
-          <span style={{ color: "#e5e5e5", fontSize: "15px" }}>
-            {movie.release_date?.slice(0, 4)}
-          </span>
+        <div style={{ display: "flex", gap: "12px", marginBottom: "16px", fontSize: "15px" }}>
+          <span style={{ color: "#46d369", fontWeight: 700 }}>★ {movie.vote_average?.toFixed(1)}</span>
+          <span style={{ color: "#e5e5e5" }}>{movie.release_date?.slice(0, 4)}</span>
         </div>
 
-        <p style={{
-          fontSize: "16px", lineHeight: 1.6,
-          color: "#e5e5e5", marginBottom: "24px",
+        <p className="hero-overview" style={{
+          lineHeight: 1.6, color: "#e5e5e5", marginBottom: "24px",
           textShadow: "1px 1px 4px rgba(0,0,0,0.8)"
         }}>
-          {shortOverview}
+          {overview}
         </p>
 
         <div style={{ display: "flex", gap: "12px" }}>
-          <button style={{
-            display: "flex", alignItems: "center", gap: "8px",
-            padding: "12px 28px", background: "#ffffff",
-            color: "#000000", border: "none", borderRadius: "4px",
-            fontSize: "16px", fontWeight: 700, cursor: "pointer"
-          }}>
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="#000000">
-              <polygon points="5 3 19 12 5 21 5 3"/>
-            </svg>
-            Play
+          <button
+            className="hero-btn"
+            onClick={() => router.push(`/watch/${movie.id}?play=1`)}
+            style={{ ...buttonStyle, background: "#ffffff", color: "#000000" }}
+          >
+            ▶ Play
           </button>
-
-          <button style={{
-            display: "flex", alignItems: "center", gap: "8px",
-            padding: "12px 28px", background: "rgba(109,109,110,0.7)",
-            color: "#ffffff", border: "none", borderRadius: "4px",
-            fontSize: "16px", fontWeight: 700, cursor: "pointer"
-          }}>
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="10"/>
-              <line x1="12" y1="16" x2="12" y2="12"/>
-              <line x1="12" y1="8" x2="12.01" y2="8"/>
-            </svg>
-            More Info
+          <button
+            className="hero-btn"
+            onClick={() => router.push(`/watch/${movie.id}`)}
+            style={{ ...buttonStyle, background: "rgba(109,109,110,0.7)", color: "#ffffff" }}
+          >
+            ⓘ More Info
           </button>
         </div>
       </motion.div>

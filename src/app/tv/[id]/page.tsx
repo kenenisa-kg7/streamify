@@ -13,6 +13,10 @@ import {
   IMAGE_URL,
 } from "@/lib/tmdb";
 
+const sectionTitle = {
+  color: "#ffffff", fontSize: "24px", fontWeight: 700, marginBottom: "20px",
+};
+
 export default function TVWatchPage() {
   const params = useParams();
   const router = useRouter();
@@ -38,18 +42,16 @@ export default function TVWatchPage() {
         ]);
 
         setShow(details.data);
-
-        const officialTrailer = videos.data.results.find(
-          (v: Video) => v.type === "Trailer" && v.site === "YouTube"
+        setTrailer(
+          videos.data.results.find(
+            (v: Video) => v.type === "Trailer" && v.site === "YouTube"
+          ) || null
         );
-        setTrailer(officialTrailer || null);
-
         setCast(credits.data.cast.slice(0, 6));
         setSimilar(similarShows.data.results.slice(0, 5));
-
-        setLoading(false);
       } catch (err) {
         console.error("Failed to fetch TV show details:", err);
+      } finally {
         setLoading(false);
       }
     };
@@ -57,24 +59,19 @@ export default function TVWatchPage() {
     fetchShowData();
   }, [showId]);
 
-  if (loading) {
+  if (loading || !show) {
     return (
       <main style={{
         minHeight: "100vh", background: "#141414",
-        display: "flex", alignItems: "center", justifyContent: "center"
+        display: "flex", flexDirection: "column", gap: "16px",
+        alignItems: "center", justifyContent: "center"
       }}>
-        <p style={{ color: "#ffffff", fontSize: "18px" }}>Loading...</p>
-      </main>
-    );
-  }
-
-  if (!show) {
-    return (
-      <main style={{
-        minHeight: "100vh", background: "#141414",
-        display: "flex", alignItems: "center", justifyContent: "center"
-      }}>
-        <p style={{ color: "#e50914", fontSize: "18px" }}>Show not found.</p>
+        <p style={{ color: loading ? "#ffffff" : "#e50914", fontSize: "18px" }}>
+          {loading ? "Loading..." : "Show not found."}
+        </p>
+        {!loading && (
+          <Link href="/tv" style={{ color: "#ffffff" }}>Back to TV Shows</Link>
+        )}
       </main>
     );
   }
@@ -84,9 +81,8 @@ export default function TVWatchPage() {
   return (
     <main style={{ minHeight: "100vh", background: "#141414" }}>
 
-      <div style={{
+      <div className="watch-topbar" style={{
         position: "fixed", top: 0, left: 0, right: 0, zIndex: 100,
-        padding: "20px 48px",
         background: "linear-gradient(to bottom, rgba(0,0,0,0.8), transparent)"
       }}>
         <Link href="/tv" style={{ textDecoration: "none" }}>
@@ -101,7 +97,7 @@ export default function TVWatchPage() {
             position: "fixed", inset: 0, zIndex: 200,
             background: "rgba(0,0,0,0.9)",
             display: "flex", alignItems: "center", justifyContent: "center",
-            padding: "24px"
+            padding: "16px"
           }}
         >
           <div
@@ -121,7 +117,7 @@ export default function TVWatchPage() {
         </div>
       )}
 
-      <div style={{ position: "relative", height: "70vh", width: "100%" }}>
+      <div className="watch-hero" style={{ position: "relative", width: "100%" }}>
         <div style={{
           position: "absolute", inset: 0,
           backgroundImage: `url(${backdropUrl})`,
@@ -131,17 +127,11 @@ export default function TVWatchPage() {
           position: "absolute", inset: 0,
           background: "linear-gradient(to top, #141414 0%, transparent 60%)"
         }} />
-        <div style={{
-          position: "absolute", inset: 0,
-          background: "linear-gradient(to right, rgba(20,20,20,0.9) 0%, transparent 60%)"
-        }} />
+        <div className="watch-side-gradient" style={{ position: "absolute", inset: 0 }} />
 
-        <div style={{
-          position: "absolute", bottom: "8%", left: "48px",
-          maxWidth: "600px", zIndex: 10
-        }}>
-          <h1 style={{
-            color: "#ffffff", fontSize: "44px", fontWeight: 900,
+        <div className="watch-content">
+          <h1 className="watch-title" style={{
+            color: "#ffffff", fontWeight: 900,
             marginBottom: "16px", lineHeight: 1.1
           }}>
             {show.name}
@@ -154,20 +144,20 @@ export default function TVWatchPage() {
             <span style={{ color: "#e5e5e5" }}>{show.first_air_date?.slice(0, 4)}</span>
           </div>
 
-          <p style={{ color: "#e5e5e5", fontSize: "16px", lineHeight: 1.6, marginBottom: "24px" }}>
+          <p className="watch-overview" style={{ color: "#e5e5e5", lineHeight: 1.6, marginBottom: "24px" }}>
             {show.overview}
           </p>
 
-          <div style={{ display: "flex", gap: "12px" }}>
+          <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
             <button
+              className="hero-btn"
               onClick={() => setShowTrailer(true)}
               disabled={!trailer}
               style={{
                 display: "flex", alignItems: "center", gap: "8px",
-                padding: "12px 28px",
                 background: trailer ? "#ffffff" : "#666",
                 color: "#000000", border: "none", borderRadius: "4px",
-                fontSize: "16px", fontWeight: 700,
+                fontWeight: 700,
                 cursor: trailer ? "pointer" : "not-allowed"
               }}
             >
@@ -178,11 +168,12 @@ export default function TVWatchPage() {
             </button>
 
             <button
+              className="hero-btn"
               onClick={() => router.back()}
               style={{
-                padding: "12px 28px", background: "rgba(109,109,110,0.7)",
+                background: "rgba(109,109,110,0.7)",
                 color: "#ffffff", border: "none", borderRadius: "4px",
-                fontSize: "16px", fontWeight: 700, cursor: "pointer"
+                fontWeight: 700, cursor: "pointer"
               }}
             >
               ← Back
@@ -192,10 +183,8 @@ export default function TVWatchPage() {
       </div>
 
       {cast.length > 0 && (
-        <div style={{ padding: "40px 48px" }}>
-          <h2 style={{ color: "#ffffff", fontSize: "24px", fontWeight: 700, marginBottom: "20px" }}>
-            Cast & Crew
-          </h2>
+        <div className="page-x" style={{ paddingTop: "40px", paddingBottom: "40px" }}>
+          <h2 style={sectionTitle}>Cast & Crew</h2>
           <div style={{ display: "flex", gap: "24px", flexWrap: "wrap" }}>
             {cast.map((person) => (
               <div key={person.id} style={{ textAlign: "center", width: "90px" }}>
@@ -220,10 +209,8 @@ export default function TVWatchPage() {
       )}
 
       {similar.length > 0 && (
-        <div style={{ padding: "0 48px 64px" }}>
-          <h2 style={{ color: "#ffffff", fontSize: "24px", fontWeight: 700, marginBottom: "20px" }}>
-            More Like This
-          </h2>
+        <div className="page-x" style={{ paddingBottom: "64px" }}>
+          <h2 style={sectionTitle}>More Like This</h2>
           <div style={{ display: "flex", gap: "8px", overflowX: "auto", paddingBottom: "12px" }}>
             {similar.map((s) => (
               <TVCard key={s.id} show={s} />

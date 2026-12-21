@@ -73,7 +73,7 @@ export default function SearchBar() {
               color: "#fff",
               padding: "8px 12px",
               fontSize: "14px",
-              width: "240px",
+             width: "min(240px, 45vw)",
               outline: "none",
             }}
           />
@@ -100,7 +100,7 @@ export default function SearchBar() {
           position: "absolute",
           top: "calc(100% + 8px)",
           right: 0,
-          width: "360px",
+         width: "min(360px, calc(100vw - 96px))",
           maxHeight: "400px",
           overflowY: "auto",
           background: "rgba(20,20,20,0.98)",

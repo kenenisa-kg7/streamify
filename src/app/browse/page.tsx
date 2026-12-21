@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import HeroBanner from "@/components/HeroBanner";
 import MovieCard from "@/components/MovieCard";
-import SearchBar from "@/components/SearchBar";
-import GenreDropdown from "@/components/GenreDropdown";
+import Navbar from "@/components/Navbar";
+import RowSkeleton from "@/components/RowSkeleton";
+import { useToast } from "@/components/ToastProvider";
 import { Movie } from "@/types";
 import {
   getTrendingMovies,
@@ -15,12 +15,11 @@ import {
   getUpcomingMovies,
   getMovieDetails,
 } from "@/lib/tmdb";
-import { getToken, getStoredUser, logout } from "@/lib/auth";
+import { getToken } from "@/lib/auth";
 import { getActiveProfile } from "@/lib/profiles";
 import { fetchWatchlist, addToWatchlist, removeFromWatchlist } from "@/lib/watchlist";
 import { fetchFavorites, addToFavorites, removeFromFavorites } from "@/lib/favorites";
 import { fetchWatchHistory } from "@/lib/watchHistory";
-import RowSkeleton from "@/components/RowSkeleton";
 
 interface MovieRow {
   title: string;
@@ -29,12 +28,12 @@ interface MovieRow {
 
 export default function BrowsePage() {
   const router = useRouter();
+  const { showToast } = useToast();
 
   const [featuredMovie, setFeaturedMovie] = useState<Movie | null>(null);
   const [rows, setRows] = useState<MovieRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [user, setUser] = useState<{ name: string; email: string } | null>(null);
   const [watchlistIds, setWatchlistIds] = useState<Set<number>>(new Set());
   const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set());
   const [continueWatching, setContinueWatching] = useState<{ movie: Movie; progress: number }[]>([]);
@@ -90,8 +89,6 @@ export default function BrowsePage() {
       return;
     }
 
-    setUser(getStoredUser());
-
     fetchWatchlist(activeProfile.id)
       .then((items) => {
         const ids = new Set(items.map((item) => item.movieId));
@@ -136,12 +133,15 @@ export default function BrowsePage() {
           next.delete(movieId);
           return next;
         });
+        showToast("Removed from My List", "success");
       } else {
         await addToWatchlist(movieId, activeProfile.id);
         setWatchlistIds((prev) => new Set(prev).add(movieId));
+        showToast("Added to My List", "success");
       }
     } catch (err) {
       console.error("Failed to toggle watchlist:", err);
+      showToast("Couldn't update My List. Please try again.", "error");
     }
   }
 
@@ -159,41 +159,49 @@ export default function BrowsePage() {
           next.delete(movieId);
           return next;
         });
+        showToast("Removed from Favorites", "success");
       } else {
         await addToFavorites(movieId, activeProfile.id);
         setFavoriteIds((prev) => new Set(prev).add(movieId));
+        showToast("Added to Favorites", "success");
       }
     } catch (err) {
       console.error("Failed to toggle favorite:", err);
+      showToast("Couldn't update Favorites. Please try again.", "error");
     }
   }
 
-if (loading) {
-  return (
-    <main style={{ minHeight: "100vh", background: "#141414" }}>
-      {/* Hero placeholder */}
-      <div
-        className="skeleton-pulse"
-        style={{ width: "100%", height: "70vh", background: "#1a1a1a" }}
-      />
+  if (loading) {
+    return (
+      <main style={{ minHeight: "100vh", background: "#141414" }}>
+        <Navbar variant="overlay" />
 
-      <div style={{ padding: "40px 48px" }}>
-        <RowSkeleton />
-        <RowSkeleton />
-        <RowSkeleton />
-        <RowSkeleton />
-      </div>
-    </main>
-  );
-}
+        {/* Hero placeholder */}
+        <div
+          className="skeleton-pulse"
+          style={{ width: "100%", height: "70vh", background: "#1a1a1a" }}
+        />
+
+        <div className="page-x" style={{ paddingTop: "40px", paddingBottom: "40px" }}>
+          <RowSkeleton />
+          <RowSkeleton />
+          <RowSkeleton />
+          <RowSkeleton />
+        </div>
+      </main>
+    );
+  }
 
   if (error) {
     return (
-      <main style={{
-        minHeight: "100vh", background: "#141414",
-        display: "flex", alignItems: "center", justifyContent: "center"
-      }}>
-        <p style={{ color: "#e50914", fontSize: "18px" }}>{error}</p>
+      <main style={{ minHeight: "100vh", background: "#141414" }}>
+        <Navbar variant="solid" />
+        <div style={{
+          minHeight: "60vh",
+          display: "flex", alignItems: "center", justifyContent: "center"
+        }}>
+          <p style={{ color: "#e50914", fontSize: "18px" }}>{error}</p>
+        </div>
       </main>
     );
   }
@@ -201,66 +209,16 @@ if (loading) {
   return (
     <main style={{ minHeight: "100vh", background: "#141414" }}>
 
-      {/* Navbar */}
-      <nav style={{
-        display: "flex", alignItems: "center", justifyContent: "space-between",
-        padding: "16px 48px",
-        position: "fixed", top: 0, left: 0, right: 0, zIndex: 100,
-        background: "linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, transparent 100%)"
-      }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "32px" }}>
-          <Link href="/browse" style={{ textDecoration: "none" }}>
-            <h1 style={{ color: "#e50914", fontSize: "24px", fontWeight: 900 }}>STREAMIFY</h1>
-          </Link>
-          <div style={{ display: "flex", gap: "20px" }}>
-            <Link href="/browse" style={{ color: "#e5e5e5", fontSize: "14px", textDecoration: "none" }}>
-              Home
-            </Link>
-            <Link href="/tv" style={{ color: "#e5e5e5", fontSize: "14px", textDecoration: "none" }}>
-  TV Shows
-</Link>
-            <GenreDropdown />
-            <Link href="/mylist" style={{ color: "#e5e5e5", fontSize: "14px", textDecoration: "none" }}>
-              My List
-            </Link>
-            <Link href="/favorites" style={{ color: "#e5e5e5", fontSize: "14px", textDecoration: "none" }}>
-              Favorites
-            </Link>
-          </div>
-        </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-          <SearchBar />
-          {user && (
-            <span style={{ color: "#e5e5e5", fontSize: "14px" }}>
-              {user.name}
-            </span>
-          )}
-          <button
-            onClick={() => {
-              logout();
-              router.push("/login");
-            }}
-            style={{
-              background: "transparent",
-              border: "1px solid #444",
-              borderRadius: "4px",
-              color: "#e5e5e5",
-              padding: "6px 14px",
-              fontSize: "13px",
-              cursor: "pointer",
-            }}
-          >
-            Logout
-          </button>
-        </div>
-      </nav>
+      <Navbar variant="overlay" />
 
       {/* Hero Banner */}
       <HeroBanner movie={featuredMovie} />
 
       {/* Movie rows */}
-      <div style={{ padding: "0 48px 64px", marginTop: "-80px", position: "relative", zIndex: 5 }}>
+      <div
+        className="page-x"
+        style={{ paddingBottom: "64px", marginTop: "-80px", position: "relative", zIndex: 5 }}
+      >
 
         {/* Continue Watching — only shows if there's actually something in progress */}
         {continueWatching.length > 0 && (
