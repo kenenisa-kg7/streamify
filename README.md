@@ -15,6 +15,7 @@ A full-stack, Netflix-style web app for browsing movies and TV shows, watching t
 - Up to 5 profiles per account
 - My List, Favorites and Continue Watching for each profile
 - Movies, TV shows, genres and search, using TMDB data
+- Personalized recommendations based on watch history
 - Trailers, cast and similar titles
 - Responsive layout for phones and desktops
 
