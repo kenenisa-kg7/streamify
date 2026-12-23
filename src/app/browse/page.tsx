@@ -20,11 +20,15 @@ import { getActiveProfile } from "@/lib/profiles";
 import { fetchWatchlist, addToWatchlist, removeFromWatchlist } from "@/lib/watchlist";
 import { fetchFavorites, addToFavorites, removeFromFavorites } from "@/lib/favorites";
 import { fetchWatchHistory } from "@/lib/watchHistory";
+import { getRecommendations } from "@/lib/recommendations";
 
 interface MovieRow {
   title: string;
   movies: Movie[];
 }
+
+const rowTitleStyle = { color: "#ffffff", fontSize: "20px", fontWeight: 700, marginBottom: "12px" };
+const rowStyle = { display: "flex", gap: "8px", overflowX: "auto" as const, paddingBottom: "12px" };
 
 export default function BrowsePage() {
   const router = useRouter();
@@ -37,6 +41,7 @@ export default function BrowsePage() {
   const [watchlistIds, setWatchlistIds] = useState<Set<number>>(new Set());
   const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set());
   const [continueWatching, setContinueWatching] = useState<{ movie: Movie; progress: number }[]>([]);
+  const [recommended, setRecommended] = useState<Movie[]>([]);
 
   // Fetch TMDB movie data for the browse rows
   useEffect(() => {
@@ -50,24 +55,18 @@ export default function BrowsePage() {
         ]);
 
         const trendingMovies: Movie[] = trending.data.results;
-        const popularMovies: Movie[] = popular.data.results;
-        const topRatedMovies: Movie[] = topRated.data.results;
-        const upcomingMovies: Movie[] = upcoming.data.results;
-
-        const randomIndex = Math.floor(Math.random() * trendingMovies.length);
-        setFeaturedMovie(trendingMovies[randomIndex]);
+        setFeaturedMovie(trendingMovies[Math.floor(Math.random() * trendingMovies.length)]);
 
         setRows([
           { title: "Trending Now", movies: trendingMovies },
-          { title: "Popular on Streamify", movies: popularMovies },
-          { title: "Top Rated", movies: topRatedMovies },
-          { title: "Upcoming", movies: upcomingMovies },
+          { title: "Popular on Streamify", movies: popular.data.results },
+          { title: "Top Rated", movies: topRated.data.results },
+          { title: "Upcoming", movies: upcoming.data.results },
         ]);
-
-        setLoading(false);
       } catch (err) {
         console.error("Failed to fetch movies:", err);
         setError("Failed to load movies. Please check your connection.");
+      } finally {
         setLoading(false);
       }
     };
@@ -77,8 +76,7 @@ export default function BrowsePage() {
 
   // Auth guard + active profile check + initial watchlist/favorites/history load
   useEffect(() => {
-    const token = getToken();
-    if (!token) {
+    if (!getToken()) {
       router.push("/login");
       return;
     }
@@ -90,30 +88,26 @@ export default function BrowsePage() {
     }
 
     fetchWatchlist(activeProfile.id)
-      .then((items) => {
-        const ids = new Set(items.map((item) => item.movieId));
-        setWatchlistIds(ids);
-      })
+      .then((items) => setWatchlistIds(new Set(items.map((item) => item.movieId))))
       .catch((err) => console.error("Failed to load watchlist:", err));
 
     fetchFavorites(activeProfile.id)
-      .then((items) => {
-        const ids = new Set(items.map((item) => item.movieId));
-        setFavoriteIds(ids);
-      })
+      .then((items) => setFavoriteIds(new Set(items.map((item) => item.movieId))))
       .catch((err) => console.error("Failed to load favorites:", err));
 
     fetchWatchHistory(activeProfile.id)
       .then(async (items) => {
-        const inProgress = items.filter((item) => item.progress < 100);
+        getRecommendations(items)
+          .then(setRecommended)
+          .catch((err) => console.error("Failed to load recommendations:", err));
 
+        const inProgress = items.filter((item) => item.progress < 100);
         const withMovies = await Promise.all(
           inProgress.map(async (item) => {
             const res = await getMovieDetails(item.movieId);
             return { movie: res.data as Movie, progress: item.progress };
           })
         );
-
         setContinueWatching(withMovies);
       })
       .catch((err) => console.error("Failed to load watch history:", err));
@@ -123,10 +117,8 @@ export default function BrowsePage() {
     const activeProfile = getActiveProfile();
     if (!activeProfile) return;
 
-    const isSaved = watchlistIds.has(movieId);
-
     try {
-      if (isSaved) {
+      if (watchlistIds.has(movieId)) {
         await removeFromWatchlist(movieId, activeProfile.id);
         setWatchlistIds((prev) => {
           const next = new Set(prev);
@@ -149,10 +141,8 @@ export default function BrowsePage() {
     const activeProfile = getActiveProfile();
     if (!activeProfile) return;
 
-    const isSaved = favoriteIds.has(movieId);
-
     try {
-      if (isSaved) {
+      if (favoriteIds.has(movieId)) {
         await removeFromFavorites(movieId, activeProfile.id);
         setFavoriteIds((prev) => {
           const next = new Set(prev);
@@ -175,13 +165,7 @@ export default function BrowsePage() {
     return (
       <main style={{ minHeight: "100vh", background: "#141414" }}>
         <Navbar variant="overlay" />
-
-        {/* Hero placeholder */}
-        <div
-          className="skeleton-pulse"
-          style={{ width: "100%", height: "70vh", background: "#1a1a1a" }}
-        />
-
+        <div className="skeleton-pulse" style={{ width: "100%", height: "70vh", background: "#1a1a1a" }} />
         <div className="page-x" style={{ paddingTop: "40px", paddingBottom: "40px" }}>
           <RowSkeleton />
           <RowSkeleton />
@@ -196,43 +180,31 @@ export default function BrowsePage() {
     return (
       <main style={{ minHeight: "100vh", background: "#141414" }}>
         <Navbar variant="solid" />
-        <div style={{
-          minHeight: "60vh",
-          display: "flex", alignItems: "center", justifyContent: "center"
-        }}>
+        <div style={{ minHeight: "60vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
           <p style={{ color: "#e50914", fontSize: "18px" }}>{error}</p>
         </div>
       </main>
     );
   }
 
+  // Recommended goes first, only when there is something to show
+  const allRows = recommended.length > 0
+    ? [{ title: "Recommended for You", movies: recommended }, ...rows]
+    : rows;
+
   return (
     <main style={{ minHeight: "100vh", background: "#141414" }}>
-
       <Navbar variant="overlay" />
-
-      {/* Hero Banner */}
       <HeroBanner movie={featuredMovie} />
 
-      {/* Movie rows */}
       <div
         className="page-x"
         style={{ paddingBottom: "64px", marginTop: "-80px", position: "relative", zIndex: 5 }}
       >
-
-        {/* Continue Watching — only shows if there's actually something in progress */}
         {continueWatching.length > 0 && (
           <div style={{ marginBottom: "40px", marginTop: "60px" }}>
-            <h2 style={{
-              color: "#ffffff", fontSize: "20px",
-              fontWeight: 700, marginBottom: "12px"
-            }}>
-              Continue Watching
-            </h2>
-            <div style={{
-              display: "flex", gap: "8px",
-              overflowX: "auto", paddingBottom: "12px"
-            }}>
+            <h2 style={rowTitleStyle}>Continue Watching</h2>
+            <div style={rowStyle}>
               {continueWatching.map(({ movie, progress }) => (
                 <MovieCard
                   key={movie.id}
@@ -248,18 +220,10 @@ export default function BrowsePage() {
           </div>
         )}
 
-        {rows.map((row) => (
+        {allRows.map((row) => (
           <div key={row.title} style={{ marginBottom: "40px" }}>
-            <h2 style={{
-              color: "#ffffff", fontSize: "20px",
-              fontWeight: 700, marginBottom: "12px"
-            }}>
-              {row.title}
-            </h2>
-            <div style={{
-              display: "flex", gap: "8px",
-              overflowX: "auto", paddingBottom: "12px"
-            }}>
+            <h2 style={rowTitleStyle}>{row.title}</h2>
+            <div style={rowStyle}>
               {row.movies.map((movie) => (
                 <MovieCard
                   key={movie.id}
@@ -274,7 +238,6 @@ export default function BrowsePage() {
           </div>
         ))}
       </div>
-
     </main>
   );
 }
