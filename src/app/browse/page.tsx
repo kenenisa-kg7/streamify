@@ -21,6 +21,7 @@ import { fetchWatchlist, addToWatchlist, removeFromWatchlist } from "@/lib/watch
 import { fetchFavorites, addToFavorites, removeFromFavorites } from "@/lib/favorites";
 import { fetchWatchHistory } from "@/lib/watchHistory";
 import { getRecommendations } from "@/lib/recommendations";
+import { getAiRecommendations } from "@/lib/aiRecommendations";
 
 interface MovieRow {
   title: string;
@@ -42,6 +43,7 @@ export default function BrowsePage() {
   const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set());
   const [continueWatching, setContinueWatching] = useState<{ movie: Movie; progress: number }[]>([]);
   const [recommended, setRecommended] = useState<Movie[]>([]);
+  const [aiPicks, setAiPicks] = useState<Movie[]>([]);
 
   // Fetch TMDB movie data for the browse rows
   useEffect(() => {
@@ -97,6 +99,9 @@ export default function BrowsePage() {
 
     fetchWatchHistory(activeProfile.id)
       .then(async (items) => {
+        getAiRecommendations(items)
+  .then(setAiPicks)
+  .catch((err) => console.error("AI picks unavailable:", err));
         getRecommendations(items)
           .then(setRecommended)
           .catch((err) => console.error("Failed to load recommendations:", err));
@@ -188,9 +193,11 @@ export default function BrowsePage() {
   }
 
   // Recommended goes first, only when there is something to show
-  const allRows = recommended.length > 0
-    ? [{ title: "Recommended for You", movies: recommended }, ...rows]
-    : rows;
+  const allRows = [
+  { title: "AI Picks for You", movies: aiPicks },
+  { title: "Recommended for You", movies: recommended },
+  ...rows,
+].filter((row) => row.movies.length > 0);
 
   return (
     <main style={{ minHeight: "100vh", background: "#141414" }}>
