@@ -22,6 +22,7 @@ import { fetchFavorites, addToFavorites, removeFromFavorites } from "@/lib/favor
 import { fetchWatchHistory } from "@/lib/watchHistory";
 import { getRecommendations } from "@/lib/recommendations";
 import { getAiRecommendations } from "@/lib/aiRecommendations";
+import ChatBot from "@/components/ChatBot";
 
 interface MovieRow {
   title: string;
@@ -245,6 +246,7 @@ export default function BrowsePage() {
           </div>
         ))}
       </div>
+      <ChatBot />
     </main>
   );
 }
