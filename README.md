@@ -1,8 +1,9 @@
 # Streamify
 
-A full-stack movie and TV discovery app. Browse titles from TMDB, watch trailers, and save lists for each profile. Built as a student portfolio project, and not affiliated with Netflix.
+A full-stack movie and TV discovery app. Browse titles from TMDB, watch trailers, save lists for each profile and ask an AI assistant for ideas. Built as a student portfolio project, and not affiliated with Netflix.
 
-**Live demo:** coming soon (redeploying with a new design)
+**Live demo:** https://YOUR-NEW-ADDRESS.vercel.app
+(The first login may take about a minute while the free server wakes up.)
 
 **Backend code:** https://github.com/kenenisa-kg7/streamify-backend
 
@@ -16,9 +17,9 @@ A full-stack movie and TV discovery app. Browse titles from TMDB, watch trailers
 - Up to 5 profiles per account
 - My List, Favorites and Continue Watching for each profile
 - Movies, TV shows, genres and search, using TMDB data
+- Trailers, cast and similar titles
 - Recommendations based on watch history
 - AI movie picks and a movie assistant chat, using the Gemini API
-- Trailers, cast and similar titles
 - Responsive layout for phones and desktops
 
 ## Tech stack
@@ -28,13 +29,16 @@ A full-stack movie and TV discovery app. Browse titles from TMDB, watch trailers
 | Frontend | Next.js, React, TypeScript |
 | Backend | Node.js, Express, TypeScript, Prisma |
 | Database | PostgreSQL (Neon) |
+| AI | Gemini API |
 | Hosting | Vercel (frontend), Render (backend) |
 
 ## Security
 
 - Passwords are hashed with bcrypt
 - Users can only access their own profiles and lists
-- Login rate limiting, Helmet headers, restricted CORS and input validation
+- Rate limits on login and AI requests
+- Helmet headers, restricted CORS and input validation
+- The Gemini API key stays on the server
 
 ## Run locally
 
