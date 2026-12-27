@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import DemoNotice from "@/components/DemoNotice";
+import PosterShowcase from "@/components/PosterShowcase";
 
 /* ---------- Hand-drawn style icons: one stroke weight, round caps ---------- */
 function Icon({ children }: { children: ReactNode }) {
@@ -287,6 +288,7 @@ export default function LandingPage() {
         </div>
       </section>
 
+<PosterShowcase />
       {/* What you can do */}
       <section
         className="page-x"
@@ -353,6 +355,7 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+  
 
       {/* How it's built */}
       <section
