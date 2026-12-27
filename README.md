@@ -1,13 +1,14 @@
 # Streamify
 
-A full-stack, Netflix-style web app for browsing movies and TV shows, watching trailers and saving lists for each profile.
+A full-stack movie and TV discovery app. Browse titles from TMDB, watch trailers, and save lists for each profile. Built as a student portfolio project, and not affiliated with Netflix.
 
-**Live demo:** https://streamify-five-sand.vercel.app
-(The first login may take about a minute while the free server wakes up.)
+**Live demo:** coming soon (redeploying with a new design)
 
 **Backend code:** https://github.com/kenenisa-kg7/streamify-backend
 
 ![Browse page](screenshots/browse.png)
+
+> Streamify shows trailers, not full films, and watch progress is simulated. Please use demo accounts only, and don't reuse a password from another site.
 
 ## Features
 
@@ -15,8 +16,8 @@ A full-stack, Netflix-style web app for browsing movies and TV shows, watching t
 - Up to 5 profiles per account
 - My List, Favorites and Continue Watching for each profile
 - Movies, TV shows, genres and search, using TMDB data
-- Personalized recommendations based on watch history
-- AI movie picks using the Gemini API
+- Recommendations based on watch history
+- AI movie picks and a movie assistant chat, using the Gemini API
 - Trailers, cast and similar titles
 - Responsive layout for phones and desktops
 
@@ -59,7 +60,7 @@ Open http://localhost:3000.
 
 ## Credits
 
-This product uses the TMDB API but is not endorsed or certified by TMDB.
+Movie data and images are provided by TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 ## Author
 

@@ -27,10 +27,24 @@ import ChatBot from "@/components/ChatBot";
 interface MovieRow {
   title: string;
   movies: Movie[];
+  note?: string; // small line under the title
 }
 
-const rowTitleStyle = { color: "#ffffff", fontSize: "20px", fontWeight: 700, marginBottom: "12px" };
-const rowStyle = { display: "flex", gap: "8px", overflowX: "auto" as const, paddingBottom: "12px" };
+const rowTitleStyle = {
+  color: "var(--text)",
+  fontSize: "20px",
+  fontWeight: 600,
+  marginBottom: "12px",
+};
+
+// paddingTop leaves room for the cards' hover lift, which the scroll area would otherwise clip
+const rowStyle = {
+  display: "flex",
+  gap: "8px",
+  overflowX: "auto" as const,
+  paddingTop: "6px",
+  paddingBottom: "12px",
+};
 
 export default function BrowsePage() {
   const router = useRouter();
@@ -61,9 +75,9 @@ export default function BrowsePage() {
         setFeaturedMovie(trendingMovies[Math.floor(Math.random() * trendingMovies.length)]);
 
         setRows([
-          { title: "Trending Now", movies: trendingMovies },
+          { title: "Trending now", movies: trendingMovies },
           { title: "Popular on Streamify", movies: popular.data.results },
-          { title: "Top Rated", movies: topRated.data.results },
+          { title: "Top rated", movies: topRated.data.results },
           { title: "Upcoming", movies: upcoming.data.results },
         ]);
       } catch (err) {
@@ -101,8 +115,8 @@ export default function BrowsePage() {
     fetchWatchHistory(activeProfile.id)
       .then(async (items) => {
         getAiRecommendations(items)
-  .then(setAiPicks)
-  .catch((err) => console.error("AI picks unavailable:", err));
+          .then(setAiPicks)
+          .catch((err) => console.error("AI picks unavailable:", err));
         getRecommendations(items)
           .then(setRecommended)
           .catch((err) => console.error("Failed to load recommendations:", err));
@@ -169,9 +183,12 @@ export default function BrowsePage() {
 
   if (loading) {
     return (
-      <main style={{ minHeight: "100vh", background: "#141414" }}>
+      <main style={{ minHeight: "100vh", background: "var(--bg)" }}>
         <Navbar variant="overlay" />
-        <div className="skeleton-pulse" style={{ width: "100%", height: "70vh", background: "#1a1a1a" }} />
+        <div
+          className="skeleton-pulse"
+          style={{ width: "100%", height: "70vh", background: "var(--surface)" }}
+        />
         <div className="page-x" style={{ paddingTop: "40px", paddingBottom: "40px" }}>
           <RowSkeleton />
           <RowSkeleton />
@@ -184,24 +201,35 @@ export default function BrowsePage() {
 
   if (error) {
     return (
-      <main style={{ minHeight: "100vh", background: "#141414" }}>
+      <main style={{ minHeight: "100vh", background: "var(--bg)" }}>
         <Navbar variant="solid" />
-        <div style={{ minHeight: "60vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <p style={{ color: "#e50914", fontSize: "18px" }}>{error}</p>
+        <div
+          style={{
+            minHeight: "60vh",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <p style={{ color: "var(--danger)", fontSize: "18px" }}>{error}</p>
         </div>
       </main>
     );
   }
 
-  // Recommended goes first, only when there is something to show
-  const allRows = [
-  { title: "AI Picks for You", movies: aiPicks },
-  { title: "Recommended for You", movies: recommended },
-  ...rows,
-].filter((row) => row.movies.length > 0);
+  // Personalised rows go first, only when there is something to show
+  const allRows: MovieRow[] = [
+    {
+      title: "AI picks for you",
+      movies: aiPicks,
+      note: "Suggested by an AI model, so some picks may miss.",
+    },
+    { title: "Recommended for you", movies: recommended },
+    ...rows,
+  ].filter((row) => row.movies.length > 0);
 
   return (
-    <main style={{ minHeight: "100vh", background: "#141414" }}>
+    <main style={{ minHeight: "100vh", background: "var(--bg)" }}>
       <Navbar variant="overlay" />
       <HeroBanner movie={featuredMovie} />
 
@@ -211,7 +239,7 @@ export default function BrowsePage() {
       >
         {continueWatching.length > 0 && (
           <div style={{ marginBottom: "40px", marginTop: "60px" }}>
-            <h2 style={rowTitleStyle}>Continue Watching</h2>
+            <h2 style={rowTitleStyle}>Continue watching</h2>
             <div style={rowStyle}>
               {continueWatching.map(({ movie, progress }) => (
                 <MovieCard
@@ -230,7 +258,14 @@ export default function BrowsePage() {
 
         {allRows.map((row) => (
           <div key={row.title} style={{ marginBottom: "40px" }}>
-            <h2 style={rowTitleStyle}>{row.title}</h2>
+            <h2 style={{ ...rowTitleStyle, marginBottom: row.note ? "4px" : "12px" }}>
+              {row.title}
+            </h2>
+            {row.note && (
+              <p style={{ color: "var(--text-dim)", fontSize: "13px", marginBottom: "10px" }}>
+                {row.note}
+              </p>
+            )}
             <div style={rowStyle}>
               {row.movies.map((movie) => (
                 <MovieCard

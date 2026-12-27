@@ -37,9 +37,9 @@ export default function TVShowsPage() {
         ]);
 
         setRows([
-          { title: "Trending Now", shows: trending.data.results },
-          { title: "Popular Shows", shows: popular.data.results },
-          { title: "Top Rated", shows: topRated.data.results },
+          { title: "Trending now", shows: trending.data.results },
+          { title: "Popular shows", shows: popular.data.results },
+          { title: "Top rated", shows: topRated.data.results },
         ]);
       } catch (err) {
         console.error("Failed to fetch TV shows:", err);
@@ -54,7 +54,7 @@ export default function TVShowsPage() {
 
   // The navbar stays visible in every state, so it never vanishes and pops back in.
   return (
-    <main style={{ minHeight: "100vh", background: "#141414" }}>
+    <main style={{ minHeight: "100vh", background: "var(--bg)" }}>
       <Navbar variant="solid" />
 
       {loading ? (
@@ -68,28 +68,31 @@ export default function TVShowsPage() {
           className="page-x"
           style={{ paddingTop: "80px", paddingBottom: "40px", textAlign: "center" }}
         >
-          <p style={{ color: "#e50914", fontSize: "18px" }}>{error}</p>
+          <p role="alert" style={{ color: "var(--danger)", fontSize: "18px" }}>
+            {error}
+          </p>
         </div>
       ) : (
         <div className="page-x" style={{ paddingTop: "40px", paddingBottom: "40px" }}>
           <h1
             style={{
-              color: "#ffffff",
-              fontSize: "28px",
-              fontWeight: 700,
+              color: "var(--text)",
+              fontFamily: "var(--font-display)",
+              fontSize: "30px",
+              fontWeight: 600,
               marginBottom: "24px",
             }}
           >
-            TV Shows
+            TV shows
           </h1>
 
           {rows.map((row) => (
-            <div key={row.title} style={{ marginBottom: "40px" }}>
+            <section key={row.title} style={{ marginBottom: "40px" }}>
               <h2
                 style={{
-                  color: "#ffffff",
+                  color: "var(--text)",
                   fontSize: "20px",
-                  fontWeight: 700,
+                  fontWeight: 600,
                   marginBottom: "12px",
                 }}
               >
@@ -98,8 +101,9 @@ export default function TVShowsPage() {
               <div
                 style={{
                   display: "flex",
-                  gap: "8px",
+                  gap: "12px",
                   overflowX: "auto",
+                  paddingTop: "6px",
                   paddingBottom: "12px",
                 }}
               >
@@ -107,7 +111,7 @@ export default function TVShowsPage() {
                   <TVCard key={show.id} show={show} />
                 ))}
               </div>
-            </div>
+            </section>
           ))}
         </div>
       )}

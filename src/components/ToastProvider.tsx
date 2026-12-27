@@ -26,11 +26,42 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 
 const TOAST_DURATION_MS = 3000;
 
-const ACCENT_COLORS: Record<ToastType, string> = {
-  success: "#46d369",
-  error: "#e50914",
-  info: "#9ca3af",
+// Each type gets an icon colour and a soft tint of the same colour behind it
+const TYPE_STYLES: Record<ToastType, { color: string; tint: string }> = {
+  success: { color: "var(--accent)", tint: "rgba(244, 195, 99, 0.16)" },
+  error: { color: "var(--danger)", tint: "rgba(229, 96, 77, 0.16)" },
+  info: { color: "var(--text-dim)", tint: "rgba(159, 179, 184, 0.16)" },
 };
+
+function ToastIcon({ type }: { type: ToastType }) {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {type === "success" && <path d="m5 12.5 4.5 4.5L19 7.5" />}
+      {type === "error" && (
+        <>
+          <path d="M12 6v7" />
+          <path d="M12 17.5v.1" />
+        </>
+      )}
+      {type === "info" && (
+        <>
+          <path d="M12 11v6" />
+          <path d="M12 6.5v.1" />
+        </>
+      )}
+    </svg>
+  );
+}
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -56,26 +87,47 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
 
       <div className="toast-container" role="status" aria-live="polite">
-        {toasts.map((toast) => (
-          <div
-            key={toast.id}
-            className="toast-item"
-            onClick={() => dismissToast(toast.id)}
-            style={{
-              background: "#1f1f1f",
-              color: "#ffffff",
-              padding: "12px 16px",
-              borderRadius: "6px",
-              borderLeft: `4px solid ${ACCENT_COLORS[toast.type]}`,
-              boxShadow: "0 4px 16px rgba(0,0,0,0.5)",
-              fontSize: "14px",
-              minWidth: "220px",
-              cursor: "pointer",
-            }}
-          >
-            {toast.message}
-          </div>
-        ))}
+        {toasts.map((toast) => {
+          const style = TYPE_STYLES[toast.type];
+          return (
+            <div
+              key={toast.id}
+              className="toast-item"
+              onClick={() => dismissToast(toast.id)}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "12px",
+                background: "var(--surface)",
+                color: "var(--text)",
+                padding: "12px 16px 12px 12px",
+                borderRadius: "12px",
+                border: "1px solid var(--border)",
+                boxShadow: "0 12px 28px rgba(0,0,0,0.45)",
+                fontSize: "14px",
+                minWidth: "220px",
+                cursor: "pointer",
+              }}
+            >
+              <span
+                style={{
+                  width: "26px",
+                  height: "26px",
+                  borderRadius: "50%",
+                  background: style.tint,
+                  color: style.color,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
+              >
+                <ToastIcon type={toast.type} />
+              </span>
+              {toast.message}
+            </div>
+          );
+        })}
       </div>
     </ToastContext.Provider>
   );

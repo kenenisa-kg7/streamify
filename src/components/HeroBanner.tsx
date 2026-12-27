@@ -9,9 +9,14 @@ interface HeroBannerProps {
   movie: Movie | null;
 }
 
-const buttonStyle = {
-  display: "flex", alignItems: "center", gap: "8px",
-  border: "none", borderRadius: "4px", fontWeight: 700, cursor: "pointer",
+const buttonStyle: React.CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  gap: "8px",
+  border: "none",
+  borderRadius: "var(--radius)",
+  fontWeight: 700,
+  cursor: "pointer",
 };
 
 export default function HeroBanner({ movie }: HeroBannerProps) {
@@ -19,30 +24,47 @@ export default function HeroBanner({ movie }: HeroBannerProps) {
 
   if (!movie) {
     return (
-      <div style={{
-        height: "70vh", background: "#1f1f1f",
-        display: "flex", alignItems: "center", justifyContent: "center"
-      }}>
-        <p style={{ color: "#9ca3af" }}>Loading...</p>
+      <div
+        style={{
+          height: "70vh",
+          background: "var(--surface)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <p style={{ color: "var(--text-dim)" }}>Loading...</p>
       </div>
     );
   }
 
-  const overview = movie.overview.length > 200
-    ? movie.overview.slice(0, 200) + "..."
-    : movie.overview;
+  const overview =
+    movie.overview.length > 200 ? movie.overview.slice(0, 200) + "..." : movie.overview;
 
   return (
-    <div className="hero-banner" style={{ position: "relative", width: "100%", color: "#ffffff" }}>
-      <div style={{
-        position: "absolute", inset: 0,
-        backgroundImage: `url(${IMAGE_URL}/original${movie.backdrop_path})`,
-        backgroundSize: "cover", backgroundPosition: "center top",
-      }} />
-      <div style={{
-        position: "absolute", inset: 0,
-        background: "linear-gradient(to top, #141414 0%, transparent 50%)"
-      }} />
+    <div
+      className="hero-banner"
+      style={{ position: "relative", width: "100%", color: "var(--text)" }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          backgroundImage: movie.backdrop_path
+            ? `url(${IMAGE_URL}/original${movie.backdrop_path})`
+            : "none",
+          backgroundColor: "var(--surface)",
+          backgroundSize: "cover",
+          backgroundPosition: "center top",
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          background: "linear-gradient(to top, var(--bg) 0%, transparent 50%)",
+        }}
+      />
       <div className="hero-side-gradient" style={{ position: "absolute", inset: 0 }} />
 
       <motion.div
@@ -52,39 +74,78 @@ export default function HeroBanner({ movie }: HeroBannerProps) {
         transition={{ duration: 0.6 }}
         style={{ position: "absolute", zIndex: 10 }}
       >
-        <h1 className="hero-title" style={{
-          fontWeight: 900, marginBottom: "16px", lineHeight: 1.1,
-          textShadow: "2px 2px 8px rgba(0,0,0,0.6)"
-        }}>
+        <h1
+          className="hero-title"
+          style={{
+            fontWeight: 600,
+            marginBottom: "16px",
+            lineHeight: 1.1,
+            textShadow: "2px 2px 8px rgba(0,0,0,0.6)",
+          }}
+        >
           {movie.title}
         </h1>
 
         <div style={{ display: "flex", gap: "12px", marginBottom: "16px", fontSize: "15px" }}>
-          <span style={{ color: "#46d369", fontWeight: 700 }}>★ {movie.vote_average?.toFixed(1)}</span>
-          <span style={{ color: "#e5e5e5" }}>{movie.release_date?.slice(0, 4)}</span>
+          <span style={{ color: "var(--accent)", fontWeight: 700 }}>
+            ★ {movie.vote_average?.toFixed(1)}
+          </span>
+          <span style={{ color: "var(--text)" }}>{movie.release_date?.slice(0, 4)}</span>
         </div>
 
-        <p className="hero-overview" style={{
-          lineHeight: 1.6, color: "#e5e5e5", marginBottom: "24px",
-          textShadow: "1px 1px 4px rgba(0,0,0,0.8)"
-        }}>
+        <p
+          className="hero-overview"
+          style={{
+            lineHeight: 1.6,
+            color: "var(--text)",
+            marginBottom: "24px",
+            textShadow: "1px 1px 4px rgba(0,0,0,0.8)",
+          }}
+        >
           {overview}
         </p>
 
-        <div style={{ display: "flex", gap: "12px" }}>
+        <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
           <button
             className="hero-btn"
             onClick={() => router.push(`/watch/${movie.id}?play=1`)}
-            style={{ ...buttonStyle, background: "#ffffff", color: "#000000" }}
+            style={{
+              ...buttonStyle,
+              background: "var(--accent)",
+              color: "var(--accent-ink)",
+            }}
           >
-            ▶ Play
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5Z" />
+            </svg>
+            Play trailer
           </button>
           <button
             className="hero-btn"
             onClick={() => router.push(`/watch/${movie.id}`)}
-            style={{ ...buttonStyle, background: "rgba(109,109,110,0.7)", color: "#ffffff" }}
+            style={{
+              ...buttonStyle,
+              background: "rgba(var(--bg-rgb), 0.65)",
+              border: "1px solid rgba(243,239,230,0.35)",
+              color: "var(--text)",
+            }}
           >
-            ⓘ More Info
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 11v5.5" />
+              <path d="M12 7.6v.1" />
+            </svg>
+            More info
           </button>
         </div>
       </motion.div>

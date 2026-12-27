@@ -1,231 +1,448 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import DemoNotice from "@/components/DemoNotice";
+
+/* ---------- Hand-drawn style icons: one stroke weight, round caps ---------- */
+function Icon({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  );
+}
 
 const features = [
   {
-    icon: "🎬",
-    title: "Unlimited Movies & Shows",
-    description: "Stream thousands of movies and TV shows in HD quality anytime, anywhere."
+    title: "Browse by what's popular",
+    description:
+      "Trending, popular and top-rated movies and TV shows, plus genre pages and live search.",
+    icon: (
+      <Icon>
+        <rect x="3" y="3" width="7" height="9" rx="1.5" />
+        <rect x="14" y="3" width="7" height="5" rx="1.5" />
+        <rect x="3" y="15" width="7" height="6" rx="1.5" />
+        <rect x="14" y="11" width="7" height="10" rx="1.5" />
+      </Icon>
+    ),
   },
   {
-    icon: "📱",
-    title: "Watch on Any Device",
-    description: "Enjoy Streamify on your phone, tablet, laptop, and TV seamlessly."
+    title: "Trailers and details",
+    description:
+      "Open any title to see its trailer, cast, rating and a row of similar titles.",
+    icon: (
+      <Icon>
+        <rect x="3" y="5" width="18" height="14" rx="3" />
+        <path d="M10.5 9.5 15 12l-4.5 2.5z" />
+      </Icon>
+    ),
   },
   {
-    icon: "🤖",
-    title: "AI Recommendations",
-    description: "Get personalized movie suggestions based on your mood and watch history."
+    title: "My List and Favorites",
+    description:
+      "Save what you want to watch and mark what you loved. Both are kept per profile.",
+    icon: (
+      <Icon>
+        <path d="M6 3h12v18l-6-4.5L6 21z" />
+        <path d="m9.5 9.5 2 2 3.5-4" />
+      </Icon>
+    ),
   },
   {
-    icon: "👨‍👩‍👧",
-    title: "Multiple Profiles",
-    description: "Create separate profiles for everyone in your household."
+    title: "Profiles for everyone",
+    description:
+      "Up to five profiles per account, each with its own lists and watch history.",
+    icon: (
+      <Icon>
+        <circle cx="9" cy="9" r="3.5" />
+        <path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5" />
+        <circle cx="17" cy="8" r="2.5" />
+        <path d="M16.5 14.2c2.7.1 4.4 1.8 5 4.3" />
+      </Icon>
+    ),
   },
 ];
 
+const stack = [
+  "Next.js",
+  "React",
+  "TypeScript",
+  "Express",
+  "Prisma",
+  "PostgreSQL",
+  "TMDB API",
+];
+
+/* ---------- The one signature element: a cinema ticket ---------- */
+function Ticket() {
+  return (
+    <svg
+      viewBox="0 0 360 200"
+      role="img"
+      aria-label="A cinema ticket reading Streamify, admit one, student portfolio project"
+      style={{
+        width: "100%",
+        maxWidth: "380px",
+        transform: "rotate(-4deg)",
+        filter: "drop-shadow(0 18px 30px rgba(0,0,0,0.45))",
+      }}
+    >
+      <path
+        d="M14 0H346a14 14 0 0 1 14 14V86a14 14 0 0 0 0 28V186a14 14 0 0 1-14 14H14a14 14 0 0 1-14-14V114a14 14 0 0 0 0-28V14A14 14 0 0 1 14 0Z"
+        fill="var(--surface)"
+        stroke="var(--accent)"
+        strokeWidth="1.5"
+      />
+      <line
+        x1="262"
+        y1="14"
+        x2="262"
+        y2="186"
+        stroke="var(--border)"
+        strokeWidth="2"
+        strokeDasharray="4 6"
+      />
+      <text
+        x="28"
+        y="92"
+        fill="var(--text)"
+        fontSize="44"
+        fontWeight="600"
+        style={{ fontFamily: "var(--font-display), Georgia, serif" }}
+      >
+        Stream
+        <tspan fill="var(--accent)" fontStyle="italic">
+          ify
+        </tspan>
+      </text>
+      <text
+        x="30"
+        y="124"
+        fill="var(--text-dim)"
+        fontSize="12"
+        letterSpacing="3"
+        style={{ fontFamily: "var(--font-body), system-ui, sans-serif" }}
+      >
+        STUDENT PORTFOLIO PROJECT
+      </text>
+      <text
+        x="30"
+        y="158"
+        fill="var(--text-dim)"
+        fontSize="11"
+        style={{ fontFamily: "var(--font-body), system-ui, sans-serif" }}
+      >
+        Movie data by TMDB
+      </text>
+      <text
+        x="312"
+        y="100"
+        fill="var(--accent)"
+        fontSize="13"
+        fontWeight="700"
+        letterSpacing="4"
+        textAnchor="middle"
+        transform="rotate(-90 312 100)"
+        style={{ fontFamily: "var(--font-body), system-ui, sans-serif" }}
+      >
+        ADMIT ONE
+      </text>
+    </svg>
+  );
+}
+
+const primaryBtn: React.CSSProperties = {
+  padding: "14px 28px",
+  background: "var(--accent)",
+  color: "var(--accent-ink)",
+  textDecoration: "none",
+  borderRadius: "var(--radius)",
+  fontSize: "16px",
+  fontWeight: 700,
+};
+
+const secondaryBtn: React.CSSProperties = {
+  padding: "14px 28px",
+  background: "transparent",
+  color: "var(--text)",
+  textDecoration: "none",
+  border: "1px solid var(--border)",
+  borderRadius: "var(--radius)",
+  fontSize: "16px",
+  fontWeight: 600,
+};
+
 export default function LandingPage() {
   return (
-    <main style={{ minHeight: "100vh", background: "#141414", overflowX: "hidden" }}>
+    <main style={{ minHeight: "100vh", background: "var(--bg)", overflowX: "hidden" }}>
+      <DemoNotice />
 
-      {/* Navbar */}
-      <nav style={{
-        display: "flex", alignItems: "center", justifyContent: "space-between",
-        padding: "20px 48px",
-        position: "fixed", top: 0, left: 0, right: 0, zIndex: 100,
-        background: "linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, transparent 100%)"
-      }}>
-        <h1 style={{ color: "#e50914", fontSize: "28px", fontWeight: 900, letterSpacing: "0.05em" }}>
-          STREAMIFY
-        </h1>
-        <div style={{ display: "flex", gap: "12px" }}>
-          <Link href="/login" style={{
-            padding: "8px 20px", color: "#ffffff",
-            textDecoration: "none", fontSize: "14px", fontWeight: 500
-          }}>
-            Sign In
+      {/* Header */}
+      <header
+        className="page-x"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          paddingTop: "20px",
+          paddingBottom: "20px",
+        }}
+      >
+        <span className="wordmark" style={{ fontSize: "28px", color: "var(--text)" }}>
+          Stream<em>ify</em>
+        </span>
+        <nav style={{ display: "flex", alignItems: "center", gap: "20px" }}>
+          <Link
+            href="/login"
+            style={{ color: "var(--text)", textDecoration: "none", fontSize: "15px" }}
+          >
+            Sign in
           </Link>
-          <Link href="/register" style={{
-            padding: "8px 20px", background: "#e50914",
-            color: "#ffffff", textDecoration: "none",
-            borderRadius: "4px", fontSize: "14px", fontWeight: 600
-          }}>
-            Get Started
+          <Link
+            href="/register"
+            style={{ ...primaryBtn, padding: "9px 18px", fontSize: "14px" }}
+          >
+            Create account
           </Link>
-        </div>
-      </nav>
+        </nav>
+      </header>
 
       {/* Hero */}
-      <section style={{
-        minHeight: "100vh", display: "flex", flexDirection: "column",
-        alignItems: "center", justifyContent: "center", textAlign: "center",
-        padding: "0 24px", position: "relative"
-      }}>
-        {/* Background */}
-        <div style={{
-          position: "absolute", inset: 0,
-          backgroundImage: "url('https://image.tmdb.org/t/p/original/rqbCbjB19amtOtFQbb3K2lgm2zv.jpg')",
-          backgroundSize: "cover", backgroundPosition: "center",
-          filter: "brightness(0.3)"
-        }} />
-
-        {/* Content */}
-        <div style={{ position: "relative", zIndex: 10, maxWidth: "800px" }}>
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            style={{ fontSize: "64px", fontWeight: 900, color: "#ffffff", lineHeight: 1.1, marginBottom: "24px" }}
-          >
-            Unlimited Movies,{" "}
-            <span style={{ color: "#e50914" }}>TV Shows</span>{" "}
-            and More.
-          </motion.h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            style={{ fontSize: "22px", color: "#e5e5e5", marginBottom: "40px", lineHeight: 1.6 }}
-          >
-            Watch anywhere. Cancel anytime. Powered by AI recommendations.
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            style={{ display: "flex", gap: "16px", justifyContent: "center", flexWrap: "wrap" }}
-          >
-            <Link href="/register" style={{
-              padding: "16px 40px", background: "#e50914",
-              color: "#ffffff", textDecoration: "none",
-              borderRadius: "4px", fontSize: "18px", fontWeight: 700
-            }}>
-              Get Started
-            </Link>
-            <Link href="/login" style={{
-              padding: "16px 40px", background: "rgba(255,255,255,0.2)",
-              color: "#ffffff", textDecoration: "none",
-              borderRadius: "4px", fontSize: "18px", fontWeight: 700,
-              backdropFilter: "blur(10px)"
-            }}>
-              Sign In
-            </Link>
-          </motion.div>
-        </div>
-
-        {/* Scroll indicator */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1, delay: 1 }}
+      <section
+        className="page-x"
+        style={{ paddingTop: "56px", paddingBottom: "80px" }}
+      >
+        <div
           style={{
-            position: "absolute", bottom: "32px",
-            display: "flex", flexDirection: "column",
-            alignItems: "center", gap: "8px", color: "#9ca3af"
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "56px",
+            maxWidth: "1100px",
+            margin: "0 auto",
           }}
         >
-          <span style={{ fontSize: "11px", letterSpacing: "0.2em", textTransform: "uppercase" }}>Scroll</span>
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 5v14M5 12l7 7 7-7"/>
-          </svg>
-        </motion.div>
-      </section>
-
-      {/* Features */}
-      <section style={{ padding: "96px 48px", background: "#141414" }}>
-        <div style={{ maxWidth: "1100px", margin: "0 auto" }}>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            viewport={{ once: true }}
-            style={{ textAlign: "center", marginBottom: "64px" }}
+            style={{ flex: "1 1 360px", maxWidth: "560px" }}
           >
-            <h2 style={{ fontSize: "40px", fontWeight: 800, color: "#ffffff", marginBottom: "16px" }}>
-              Why Choose Streamify?
-            </h2>
-            <p style={{ color: "#9ca3af", fontSize: "18px" }}>
-              Everything you need for the perfect streaming experience
+            <h1
+              style={{
+                color: "var(--text)",
+                fontSize: "clamp(34px, 6vw, 54px)",
+                fontWeight: 600,
+                lineHeight: 1.08,
+                marginBottom: "20px",
+              }}
+            >
+              A tidy place to keep track of what you watch.
+            </h1>
+            <p
+              style={{
+                color: "var(--text-dim)",
+                fontSize: "18px",
+                lineHeight: 1.6,
+                marginBottom: "32px",
+              }}
+            >
+              Streamify is a student portfolio project. Browse movies and TV shows
+              from TMDB, save the ones you want to see, and keep a separate list for
+              each person at home. It shows trailers, not full films.
             </p>
+            <div style={{ display: "flex", gap: "14px", flexWrap: "wrap" }}>
+              <Link href="/register" style={primaryBtn}>
+                Create an account
+              </Link>
+              <Link href="/login" style={secondaryBtn}>
+                Sign in
+              </Link>
+            </div>
           </motion.div>
 
-          <div style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-            gap: "24px"
-          }}>
-            {features.map((feature, index) => (
-              <motion.div
+          <div
+            style={{
+              flex: "1 1 300px",
+              display: "flex",
+              justifyContent: "center",
+              padding: "12px",
+            }}
+          >
+            <Ticket />
+          </div>
+        </div>
+      </section>
+
+      {/* What you can do */}
+      <section
+        className="page-x"
+        style={{
+          paddingTop: "72px",
+          paddingBottom: "72px",
+          borderTop: "1px solid var(--border)",
+        }}
+      >
+        <div style={{ maxWidth: "1100px", margin: "0 auto" }}>
+          <h2
+            style={{
+              color: "var(--text)",
+              fontSize: "32px",
+              fontWeight: 600,
+              marginBottom: "36px",
+            }}
+          >
+            What you can do here
+          </h2>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+              gap: "20px",
+            }}
+          >
+            {features.map((feature) => (
+              <div
                 key={feature.title}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: index * 0.1 }}
-                viewport={{ once: true }}
                 style={{
-                  padding: "32px 24px",
-                  borderRadius: "12px",
-                  background: "#1f1f1f",
-                  border: "1px solid #2a2a2a",
-                  display: "flex", flexDirection: "column", gap: "16px"
+                  padding: "28px 24px",
+                  borderRadius: "14px",
+                  background: "var(--surface)",
+                  border: "1px solid var(--border)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "14px",
                 }}
               >
-                <span style={{ fontSize: "40px" }}>{feature.icon}</span>
-                <h3 style={{ color: "#ffffff", fontSize: "20px", fontWeight: 700 }}>
+                <span
+                  style={{
+                    width: "44px",
+                    height: "44px",
+                    borderRadius: "12px",
+                    background: "rgba(244, 195, 99, 0.12)",
+                    color: "var(--accent)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  {feature.icon}
+                </span>
+                <h3 style={{ color: "var(--text)", fontSize: "19px", fontWeight: 600 }}>
                   {feature.title}
                 </h3>
-                <p style={{ color: "#9ca3af", fontSize: "15px", lineHeight: 1.7 }}>
+                <p style={{ color: "var(--text-dim)", fontSize: "15px", lineHeight: 1.65 }}>
                   {feature.description}
                 </p>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section style={{
-        padding: "96px 48px", textAlign: "center",
-        background: "linear-gradient(to bottom, #141414, #1a0000)"
-      }}>
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
-        >
-          <h2 style={{ fontSize: "48px", fontWeight: 900, color: "#ffffff", marginBottom: "16px" }}>
-            Ready to Watch?
+      {/* How it's built */}
+      <section
+        className="page-x"
+        style={{
+          paddingTop: "56px",
+          paddingBottom: "72px",
+          borderTop: "1px solid var(--border)",
+        }}
+      >
+        <div style={{ maxWidth: "1100px", margin: "0 auto" }}>
+          <h2
+            style={{
+              color: "var(--text)",
+              fontSize: "24px",
+              fontWeight: 600,
+              marginBottom: "10px",
+            }}
+          >
+            How it&apos;s built
           </h2>
-          <p style={{ color: "#9ca3af", fontSize: "18px", marginBottom: "40px" }}>
-            Join millions of viewers streaming today.
+          <p
+            style={{
+              color: "var(--text-dim)",
+              fontSize: "15px",
+              lineHeight: 1.6,
+              marginBottom: "22px",
+              maxWidth: "620px",
+            }}
+          >
+            A full-stack project with its own sign-in (JWT), a PostgreSQL database,
+            and per-profile data. Movie data comes from the TMDB API.
           </p>
-          <Link href="/register" style={{
-            padding: "18px 48px", background: "#e50914",
-            color: "#ffffff", textDecoration: "none",
-            borderRadius: "4px", fontSize: "20px", fontWeight: 700
-          }}>
-            Start Watching Now
-          </Link>
-        </motion.div>
+          <ul
+            style={{
+              listStyle: "none",
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "10px",
+            }}
+          >
+            {stack.map((item) => (
+              <li
+                key={item}
+                style={{
+                  padding: "7px 14px",
+                  borderRadius: "999px",
+                  border: "1px solid var(--border)",
+                  color: "var(--text)",
+                  fontSize: "13px",
+                }}
+              >
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       {/* Footer */}
-      <footer style={{
-        padding: "40px 48px",
-        borderTop: "1px solid #2a2a2a",
-        display: "flex", alignItems: "center", justifyContent: "space-between",
-        flexWrap: "wrap", gap: "16px"
-      }}>
-        <h2 style={{ color: "#e50914", fontSize: "20px", fontWeight: 900 }}>STREAMIFY</h2>
-        <p style={{ color: "#6b7280", fontSize: "14px" }}>
-          © {new Date().getFullYear()} Streamify. Built by Kenenisa Gemechu.
-        </p>
+      <footer
+        className="page-x"
+        style={{
+          paddingTop: "32px",
+          paddingBottom: "40px",
+          borderTop: "1px solid var(--border)",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: "12px",
+            maxWidth: "1100px",
+            margin: "0 auto",
+          }}
+        >
+          <span className="wordmark" style={{ fontSize: "20px", color: "var(--text)" }}>
+            Stream<em>ify</em>
+          </span>
+          <p style={{ color: "var(--text-dim)", fontSize: "13px", lineHeight: 1.6 }}>
+            © {new Date().getFullYear()} Built by Kenenisa Gemechu as a student
+            portfolio project. Not affiliated with Netflix. Movie data and images
+            are provided by TMDB; this product uses the TMDB API but is not endorsed
+            or certified by TMDB.
+          </p>
+        </div>
       </footer>
-
     </main>
   );
 }

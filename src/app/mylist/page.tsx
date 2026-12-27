@@ -73,7 +73,7 @@ export default function MyListPage() {
 
   if (loading) {
     return (
-      <main style={{ minHeight: "100vh", background: "#141414" }}>
+      <main style={{ minHeight: "100vh", background: "var(--bg)" }}>
         <Navbar variant="solid" />
         <div className="page-x" style={{ paddingTop: "40px", paddingBottom: "40px" }}>
           <RowSkeleton cardCount={10} />
@@ -84,30 +84,41 @@ export default function MyListPage() {
 
   if (error) {
     return (
-      <main style={{ minHeight: "100vh", background: "#141414" }}>
+      <main style={{ minHeight: "100vh", background: "var(--bg)" }}>
         <Navbar variant="solid" />
-        <div style={{
-          minHeight: "60vh",
-          display: "flex", alignItems: "center", justifyContent: "center"
-        }}>
-          <p style={{ color: "#e50914", fontSize: "18px" }}>{error}</p>
+        <div
+          style={{
+            minHeight: "60vh",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <p style={{ color: "var(--danger)", fontSize: "18px" }}>{error}</p>
         </div>
       </main>
     );
   }
 
   return (
-    <main style={{ minHeight: "100vh", background: "#141414" }}>
+    <main style={{ minHeight: "100vh", background: "var(--bg)" }}>
       <Navbar variant="solid" />
 
       <div className="page-x" style={{ paddingTop: "40px", paddingBottom: "40px" }}>
-        <h1 style={{ color: "#ffffff", fontSize: "28px", fontWeight: 700, marginBottom: "24px" }}>
+        <h1
+          style={{
+            color: "var(--text)",
+            fontSize: "28px",
+            fontWeight: 600,
+            marginBottom: "24px",
+          }}
+        >
           My List
         </h1>
 
         {movies.length === 0 ? (
-          <p style={{ color: "#9ca3af", fontSize: "16px" }}>
-            Your list is empty. Add movies from Browse to see them here.
+          <p style={{ color: "var(--text-dim)", fontSize: "16px" }}>
+            Your list is empty. Tap the + on any movie in Browse to add it here.
           </p>
         ) : (
           <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>

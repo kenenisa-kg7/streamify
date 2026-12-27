@@ -34,44 +34,97 @@ export default function GenreDropdown() {
   }
 
   return (
-    <div ref={containerRef} style={{ position: "relative" }}>
-      <span
+    <div
+      ref={containerRef}
+      style={{ position: "relative" }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setOpen(false);
+      }}
+    >
+      <button
+        type="button"
         onClick={() => setOpen((prev) => !prev)}
-        style={{ color: "#e5e5e5", fontSize: "14px", cursor: "pointer" }}
+        aria-haspopup="true"
+        aria-expanded={open}
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: "5px",
+          background: "none",
+          border: "none",
+          padding: 0,
+          font: "inherit",
+          color: open ? "var(--accent)" : "var(--text)",
+          fontSize: "14px",
+          cursor: "pointer",
+        }}
       >
-        Genres ▾
-      </span>
+        Genres
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.25"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          style={{
+            transition: "transform 0.15s",
+            transform: open ? "rotate(180deg)" : "none",
+          }}
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
 
       {open && (
-        <div style={{
-          position: "absolute",
-          top: "calc(100% + 8px)",
-          left: 0,
-          width: "200px",
-          maxHeight: "320px",
-          overflowY: "auto",
-          background: "rgba(20,20,20,0.98)",
-          border: "1px solid #333",
-          borderRadius: "6px",
-          padding: "8px",
-          zIndex: 300,
-        }}>
+        <div
+          style={{
+            position: "absolute",
+            top: "calc(100% + 10px)",
+            left: 0,
+            width: "200px",
+            maxHeight: "320px",
+            overflowY: "auto",
+            background: "var(--surface)",
+            border: "1px solid var(--border)",
+            borderRadius: "12px",
+            boxShadow: "0 16px 32px rgba(0,0,0,0.45)",
+            padding: "8px",
+            zIndex: 300,
+          }}
+        >
           {genres.map((genre) => (
-            <div
+            <button
               key={genre.id}
+              type="button"
               onClick={() => handleSelectGenre(genre)}
-              style={{
-                padding: "8px 12px",
-                color: "#e5e5e5",
-                fontSize: "14px",
-                cursor: "pointer",
-                borderRadius: "4px",
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(255,255,255,0.08)")}
+              onMouseEnter={(e) =>
+                (e.currentTarget.style.background = "rgba(243,239,230,0.06)")
+              }
               onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+              onFocus={(e) =>
+                (e.currentTarget.style.background = "rgba(243,239,230,0.06)")
+              }
+              onBlur={(e) => (e.currentTarget.style.background = "transparent")}
+              style={{
+                display: "block",
+                width: "100%",
+                padding: "8px 12px",
+                background: "transparent",
+                border: "none",
+                borderRadius: "8px",
+                color: "var(--text)",
+                font: "inherit",
+                fontSize: "14px",
+                textAlign: "left",
+                cursor: "pointer",
+              }}
             >
               {genre.name}
-            </div>
+            </button>
           ))}
         </div>
       )}

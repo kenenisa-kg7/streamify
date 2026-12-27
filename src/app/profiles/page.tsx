@@ -6,14 +6,15 @@ import { getToken } from "@/lib/auth";
 import {
   fetchProfiles,
   createProfile,
-  deleteProfile,
   saveActiveProfile,
-  getActiveProfile,
-  clearActiveProfile,
   Profile,
 } from "@/lib/profiles";
+import Avatar, { AVATAR_IDS, AVATARS } from "@/components/Avatar";
 
-const AVATAR_OPTIONS = ["👤", "🎬", "🍿", "👾", "🐱", "🦁", "🚀", "🎮"];
+const AVATAR_OPTIONS = AVATAR_IDS;
+
+const focusRing =
+  "focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]";
 
 export default function ProfilesPage() {
   const router = useRouter();
@@ -21,18 +22,21 @@ export default function ProfilesPage() {
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [managing, setManaging] = useState(false);
 
+  // Add-profile form state
   const [showAddForm, setShowAddForm] = useState(false);
   const [newName, setNewName] = useState("");
   const [newAvatar, setNewAvatar] = useState(AVATAR_OPTIONS[0]);
   const [creating, setCreating] = useState(false);
 
+  // Auth guard + initial load
   useEffect(() => {
-    if (!getToken()) {
+    const token = getToken();
+    if (!token) {
       router.push("/login");
       return;
     }
+
     fetchProfiles()
       .then((data) => setProfiles(data))
       .catch((err) => setError(err instanceof Error ? err.message : "Failed to load profiles"))
@@ -44,26 +48,15 @@ export default function ProfilesPage() {
     router.push("/browse");
   }
 
-  async function handleDeleteProfile(profile: Profile) {
-    if (!window.confirm(`Delete "${profile.name}" and its saved lists?`)) return;
-    setError("");
-    try {
-      await deleteProfile(profile.id);
-      if (getActiveProfile()?.id === profile.id) clearActiveProfile();
-      setProfiles((prev) => prev.filter((p) => p.id !== profile.id));
-      if (profiles.length === 1) setManaging(false);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete profile");
-    }
-  }
-
   async function handleCreateProfile(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+
     if (!newName.trim()) {
       setError("Profile name is required.");
       return;
     }
+
     setCreating(true);
     try {
       const profile = await createProfile(newName.trim(), newAvatar);
@@ -81,80 +74,160 @@ export default function ProfilesPage() {
   if (loading) {
     return (
       <main style={pageStyle}>
-        <p style={{ color: "#ffffff", fontSize: "18px" }}>Loading profiles...</p>
+        <p style={{ color: "var(--text-dim)", fontSize: "18px" }}>Loading profiles...</p>
       </main>
     );
   }
 
   return (
     <main style={pageStyle}>
-      <h1 style={{ color: "#ffffff", fontSize: "36px", fontWeight: 700, marginBottom: "8px" }}>
+      <span className="wordmark" style={{ fontSize: "26px", color: "var(--text)", marginBottom: "36px" }}>
+        Stream<em>ify</em>
+      </span>
+
+      <h1 style={{ color: "var(--text)", fontSize: "36px", fontWeight: 600, marginBottom: "8px" }}>
         Who&apos;s watching?
       </h1>
 
       {error && (
-        <div style={{ background: "#e50914", color: "#fff", padding: "10px 16px", borderRadius: "4px", marginTop: "16px", fontSize: "14px" }}>
+        <div
+          role="alert"
+          style={{
+            background: "rgba(229, 96, 77, 0.12)",
+            border: "1px solid var(--danger)",
+            color: "var(--text)",
+            padding: "10px 16px",
+            borderRadius: "var(--radius)",
+            marginTop: "16px",
+            fontSize: "14px",
+          }}
+        >
           {error}
         </div>
       )}
 
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "24px", justifyContent: "center", marginTop: "40px", maxWidth: "700px" }}>
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: "24px",
+          justifyContent: "center",
+          marginTop: "40px",
+          maxWidth: "700px",
+        }}
+      >
         {profiles.map((profile) => (
           <button
             key={profile.id}
-            onClick={() => (managing ? handleDeleteProfile(profile) : handleSelectProfile(profile))}
+            onClick={() => handleSelectProfile(profile)}
+            className="group"
             style={profileCardStyle}
           >
-            <div style={avatarCircleStyle}>{profile.avatar}</div>
-            <span style={{ color: "#e5e5e5", fontSize: "16px" }}>{profile.name}</span>
-            {managing && <span style={{ color: "#e50914", fontSize: "14px" }}>Delete</span>}
+            <div
+              className="border-2 border-[var(--border)] group-hover:border-[var(--accent)] group-focus-visible:border-[var(--accent)]"
+              style={avatarCircleStyle}
+            >
+              <Avatar value={profile.avatar} size={96} />
+            </div>
+            <span style={{ color: "var(--text)", fontSize: "16px" }}>{profile.name}</span>
           </button>
         ))}
 
-        {profiles.length < 5 && !managing && (
-          <button onClick={() => setShowAddForm(true)} style={profileCardStyle}>
-            <div style={{ ...avatarCircleStyle, background: "#222", border: "2px dashed #555", fontSize: "32px", color: "#888" }}>
+        {/* Add profile tile — only show if under the 5-profile limit */}
+        {profiles.length < 5 && (
+          <button
+            onClick={() => setShowAddForm(true)}
+            className="group"
+            style={profileCardStyle}
+          >
+            <div
+              className="border-2 border-dashed border-[var(--border)] group-hover:border-[var(--accent)] group-focus-visible:border-[var(--accent)]"
+              style={{
+                ...avatarCircleStyle,
+                background: "transparent",
+                fontSize: "32px",
+                color: "var(--text-dim)",
+              }}
+            >
               +
             </div>
-            <span style={{ color: "#888", fontSize: "16px" }}>Add Profile</span>
+            <span style={{ color: "var(--text-dim)", fontSize: "16px" }}>Add profile</span>
           </button>
         )}
       </div>
 
-      {profiles.length > 0 && (
-        <button
-          onClick={() => { setManaging((m) => !m); setShowAddForm(false); }}
-          style={{ marginTop: "32px", padding: "10px 24px", background: "transparent", color: "#e5e5e5", border: "1px solid #666", cursor: "pointer" }}
-        >
-          {managing ? "Done" : "Manage Profiles"}
-        </button>
-      )}
-
+      {/* Add profile form, shown as a simple inline panel */}
       {showAddForm && (
         <form
           onSubmit={handleCreateProfile}
-          style={{ marginTop: "40px", background: "rgba(0,0,0,0.85)", padding: "32px", borderRadius: "8px", width: "100%", maxWidth: "400px", display: "flex", flexDirection: "column", gap: "16px" }}
+          style={{
+            marginTop: "40px",
+            background: "var(--surface)",
+            border: "1px solid var(--border)",
+            padding: "32px",
+            borderRadius: "14px",
+            width: "100%",
+            maxWidth: "400px",
+            display: "flex",
+            flexDirection: "column",
+            gap: "16px",
+          }}
         >
-          <h2 style={{ color: "#fff", fontSize: "20px", marginBottom: "4px" }}>New Profile</h2>
+          <h2 style={{ color: "var(--text)", fontSize: "20px", fontWeight: 600, marginBottom: "4px" }}>
+            New profile
+          </h2>
 
-          <input
-            type="text"
-            placeholder="Profile name"
-            maxLength={30}
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            style={{ padding: "14px", background: "#333", border: "1px solid #444", borderRadius: "4px", color: "#fff", fontSize: "15px" }}
-          />
+          <div>
+            <label
+              htmlFor="profile-name"
+              style={{ color: "var(--text-dim)", fontSize: "13px", display: "block", marginBottom: "6px" }}
+            >
+              Profile name
+            </label>
+            <input
+              id="profile-name"
+              type="text"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              className={focusRing}
+              style={{
+                width: "100%",
+                padding: "14px",
+                background: "var(--bg)",
+                border: "1px solid var(--border)",
+                borderRadius: "var(--radius)",
+                color: "var(--text)",
+                fontSize: "15px",
+              }}
+            />
+          </div>
 
-          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-            {AVATAR_OPTIONS.map((emoji) => (
+          <div
+            role="radiogroup"
+            aria-label="Choose an avatar"
+            style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}
+          >
+            {AVATAR_OPTIONS.map((id) => (
               <button
-                key={emoji}
+                key={id}
                 type="button"
-                onClick={() => setNewAvatar(emoji)}
-                style={{ fontSize: "24px", padding: "8px", borderRadius: "6px", background: newAvatar === emoji ? "#e50914" : "#333", border: "none", cursor: "pointer" }}
+                role="radio"
+                aria-checked={newAvatar === id}
+                aria-label={AVATARS[id].label}
+                onClick={() => setNewAvatar(id)}
+                style={{
+                  padding: "3px",
+                  borderRadius: "12px",
+                  background: "transparent",
+                  border: `2px solid ${newAvatar === id ? "var(--accent)" : "transparent"}`,
+                  cursor: "pointer",
+                  lineHeight: 0,
+                  overflow: "hidden",
+                }}
               >
-                {emoji}
+                <span style={{ display: "block", borderRadius: "8px", overflow: "hidden" }}>
+                  <Avatar value={id} size={44} />
+                </span>
               </button>
             ))}
           </div>
@@ -163,14 +236,31 @@ export default function ProfilesPage() {
             <button
               type="submit"
               disabled={creating}
-              style={{ flex: 1, padding: "12px", background: creating ? "#999" : "#e50914", color: "#fff", border: "none", borderRadius: "4px", fontWeight: 700, cursor: creating ? "not-allowed" : "pointer" }}
+              style={{
+                flex: 1,
+                padding: "12px",
+                background: creating ? "var(--border)" : "var(--accent)",
+                color: creating ? "var(--text-dim)" : "var(--accent-ink)",
+                border: "none",
+                borderRadius: "var(--radius)",
+                fontWeight: 700,
+                cursor: creating ? "not-allowed" : "pointer",
+              }}
             >
               {creating ? "Creating..." : "Create"}
             </button>
             <button
               type="button"
               onClick={() => setShowAddForm(false)}
-              style={{ flex: 1, padding: "12px", background: "transparent", color: "#e5e5e5", border: "1px solid #444", borderRadius: "4px", cursor: "pointer" }}
+              style={{
+                flex: 1,
+                padding: "12px",
+                background: "transparent",
+                color: "var(--text)",
+                border: "1px solid var(--border)",
+                borderRadius: "var(--radius)",
+                cursor: "pointer",
+              }}
             >
               Cancel
             </button>
@@ -183,7 +273,7 @@ export default function ProfilesPage() {
 
 const pageStyle: React.CSSProperties = {
   minHeight: "100vh",
-  background: "#141414",
+  background: "var(--bg)",
   display: "flex",
   flexDirection: "column",
   alignItems: "center",
@@ -204,10 +294,10 @@ const profileCardStyle: React.CSSProperties = {
 const avatarCircleStyle: React.CSSProperties = {
   width: "100px",
   height: "100px",
-  borderRadius: "8px",
-  background: "linear-gradient(135deg, #e50914, #a78bfa)",
+  borderRadius: "16px",
+  background: "var(--surface)",
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
-  fontSize: "44px",
+  overflow: "hidden",
 };

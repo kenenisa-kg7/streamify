@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import MovieCard from "@/components/MovieCard";
 import Navbar from "@/components/Navbar";
@@ -13,7 +13,7 @@ import { getActiveProfile } from "@/lib/profiles";
 import { fetchWatchlist, addToWatchlist, removeFromWatchlist } from "@/lib/watchlist";
 import { fetchFavorites, addToFavorites, removeFromFavorites } from "@/lib/favorites";
 
-export default function GenrePage() {
+function GenreContent() {
   const params = useParams();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -117,7 +117,7 @@ export default function GenrePage() {
 
   // The navbar stays visible in every state, so it never vanishes and pops back in.
   return (
-    <main style={{ minHeight: "100vh", background: "#141414" }}>
+    <main style={{ minHeight: "100vh", background: "var(--bg)" }}>
       <Navbar variant="solid" />
 
       {loading ? (
@@ -129,15 +129,18 @@ export default function GenrePage() {
           className="page-x"
           style={{ paddingTop: "80px", paddingBottom: "40px", textAlign: "center" }}
         >
-          <p style={{ color: "#e50914", fontSize: "18px" }}>{error}</p>
+          <p role="alert" style={{ color: "var(--danger)", fontSize: "18px" }}>
+            {error}
+          </p>
         </div>
       ) : (
         <div className="page-x" style={{ paddingTop: "40px", paddingBottom: "40px" }}>
           <h1
             style={{
-              color: "#ffffff",
-              fontSize: "28px",
-              fontWeight: 700,
+              color: "var(--text)",
+              fontFamily: "var(--font-display)",
+              fontSize: "30px",
+              fontWeight: 600,
               marginBottom: "24px",
             }}
           >
@@ -145,7 +148,7 @@ export default function GenrePage() {
           </h1>
 
           {movies.length === 0 ? (
-            <p style={{ color: "#9ca3af", fontSize: "16px" }}>
+            <p style={{ color: "var(--text-dim)", fontSize: "16px" }}>
               No movies found in this genre.
             </p>
           ) : (
@@ -165,5 +168,14 @@ export default function GenrePage() {
         </div>
       )}
     </main>
+  );
+}
+
+// useSearchParams needs a Suspense boundary, or `next build` fails.
+export default function GenrePage() {
+  return (
+    <Suspense fallback={<main style={{ minHeight: "100vh", background: "var(--bg)" }} />}>
+      <GenreContent />
+    </Suspense>
   );
 }

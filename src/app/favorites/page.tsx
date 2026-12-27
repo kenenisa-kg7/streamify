@@ -70,7 +70,7 @@ export default function FavoritesPage() {
 
   // The navbar stays visible in every state, so it never vanishes and pops back in.
   return (
-    <main style={{ minHeight: "100vh", background: "#141414" }}>
+    <main style={{ minHeight: "100vh", background: "var(--bg)" }}>
       <Navbar variant="solid" />
 
       {loading ? (
@@ -82,15 +82,18 @@ export default function FavoritesPage() {
           className="page-x"
           style={{ paddingTop: "80px", paddingBottom: "40px", textAlign: "center" }}
         >
-          <p style={{ color: "#e50914", fontSize: "18px" }}>{error}</p>
+          <p role="alert" style={{ color: "var(--danger)", fontSize: "18px" }}>
+            {error}
+          </p>
         </div>
       ) : (
         <div className="page-x" style={{ paddingTop: "40px", paddingBottom: "40px" }}>
           <h1
             style={{
-              color: "#ffffff",
-              fontSize: "28px",
-              fontWeight: 700,
+              color: "var(--text)",
+              fontFamily: "var(--font-display)",
+              fontSize: "30px",
+              fontWeight: 600,
               marginBottom: "24px",
             }}
           >
@@ -98,8 +101,8 @@ export default function FavoritesPage() {
           </h1>
 
           {movies.length === 0 ? (
-            <p style={{ color: "#9ca3af", fontSize: "16px" }}>
-              No favorites yet. Tap the ♡ on any movie in Browse to add it here.
+            <p style={{ color: "var(--text-dim)", fontSize: "16px" }}>
+              No favorites yet. Tap the heart on any movie in Browse to add it here.
             </p>
           ) : (
             <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>

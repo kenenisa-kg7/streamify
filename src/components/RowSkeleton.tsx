@@ -13,8 +13,8 @@ export default function RowSkeleton({ cardCount = 6 }: RowSkeletonProps) {
         style={{
           width: "180px",
           height: "20px",
-          borderRadius: "4px",
-          background: "#2a2a2a",
+          borderRadius: "var(--radius)",
+          background: "var(--border)",
           marginBottom: "12px",
         }}
       />

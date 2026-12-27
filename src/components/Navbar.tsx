@@ -10,7 +10,7 @@ import { clearActiveProfile } from "@/lib/profiles";
 
 interface NavbarProps {
   // "overlay" floats transparently over the hero banner (browse page).
-  // "solid" is a normal dark bar that sits at the top of the page content.
+  // "solid" is a normal bar that sits at the top of the page content.
   variant?: "overlay" | "solid";
 }
 
@@ -44,11 +44,14 @@ function NavLinks({ pathname, onNavigate }: NavLinksProps) {
         key={item.href}
         href={item.href}
         onClick={onNavigate}
+        aria-current={active ? "page" : undefined}
         style={{
-          color: active ? "#ffffff" : "#e5e5e5",
-          fontWeight: active ? 700 : 400,
+          color: active ? "var(--accent)" : "var(--text)",
+          fontWeight: active ? 600 : 400,
           fontSize: "14px",
-          textDecoration: "none",
+          textDecoration: active ? "underline" : "none",
+          textUnderlineOffset: "6px",
+          textDecorationThickness: "2px",
         }}
       >
         {item.label}
@@ -94,8 +97,9 @@ export default function Navbar({ variant = "solid" }: NavbarProps) {
         right: 0,
         zIndex: 100,
         background: isOverlay
-          ? "linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, transparent 100%)"
-          : "rgba(0,0,0,0.9)",
+          ? "linear-gradient(to bottom, rgba(var(--bg-rgb), 0.9) 0%, transparent 100%)"
+          : "var(--surface)",
+        borderBottom: isOverlay ? "none" : "1px solid var(--border)",
       }}
     >
       <nav
@@ -107,10 +111,15 @@ export default function Navbar({ variant = "solid" }: NavbarProps) {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "32px" }}>
-          <Link href="/browse" style={{ textDecoration: "none" }}>
-            <h1 style={{ color: "#e50914", fontSize: "24px", fontWeight: 900 }}>
-              STREAMIFY
-            </h1>
+          <Link
+            href="/browse"
+            aria-label="Streamify home"
+            style={{ textDecoration: "none" }}
+          >
+            {/* A span, not an h1: each page already has its own main heading */}
+            <span className="wordmark" style={{ fontSize: "26px", color: "var(--text)" }}>
+              Stream<em>ify</em>
+            </span>
           </Link>
 
           {/* Desktop links — hidden on small screens by the .nav-links CSS rule */}
@@ -123,7 +132,10 @@ export default function Navbar({ variant = "solid" }: NavbarProps) {
           <SearchBar />
 
           {user && (
-            <span className="nav-desktop-only" style={{ color: "#e5e5e5", fontSize: "14px" }}>
+            <span
+              className="nav-desktop-only"
+              style={{ color: "var(--text-dim)", fontSize: "14px" }}
+            >
               {user.name}
             </span>
           )}
@@ -133,9 +145,9 @@ export default function Navbar({ variant = "solid" }: NavbarProps) {
             onClick={handleLogout}
             style={{
               background: "transparent",
-              border: "1px solid #444",
-              borderRadius: "4px",
-              color: "#e5e5e5",
+              border: "1px solid var(--border)",
+              borderRadius: "var(--radius)",
+              color: "var(--text)",
               padding: "6px 14px",
               fontSize: "13px",
               cursor: "pointer",
@@ -149,11 +161,12 @@ export default function Navbar({ variant = "solid" }: NavbarProps) {
             className="nav-toggle"
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
             style={{
               background: "transparent",
-              border: "1px solid #444",
-              borderRadius: "4px",
-              color: "#ffffff",
+              border: "1px solid var(--border)",
+              borderRadius: "var(--radius)",
+              color: "var(--text)",
               padding: "4px 10px",
               fontSize: "18px",
               cursor: "pointer",
@@ -171,16 +184,16 @@ export default function Navbar({ variant = "solid" }: NavbarProps) {
           <NavLinks pathname={pathname} onNavigate={() => setMenuOpen(false)} />
 
           {user && (
-            <span style={{ color: "#9ca3af", fontSize: "14px" }}>{user.name}</span>
+            <span style={{ color: "var(--text-dim)", fontSize: "14px" }}>{user.name}</span>
           )}
 
           <button
             onClick={handleLogout}
             style={{
               background: "transparent",
-              border: "1px solid #444",
-              borderRadius: "4px",
-              color: "#e5e5e5",
+              border: "1px solid var(--border)",
+              borderRadius: "var(--radius)",
+              color: "var(--text)",
               padding: "8px 14px",
               fontSize: "14px",
               cursor: "pointer",

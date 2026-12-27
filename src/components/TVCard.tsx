@@ -13,32 +13,53 @@ interface TVCardProps {
 export default function TVCard({ show }: TVCardProps) {
   const router = useRouter();
   const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [imgError, setImgError] = useState(false);
 
-  const posterUrl = show.poster_path && !imgError
-    ? `${IMAGE_URL}/w300${show.poster_path}`
-    : "/placeholder.png";
+  const posterUrl =
+    show.poster_path && !imgError
+      ? `${IMAGE_URL}/w300${show.poster_path}`
+      : "/placeholder.png";
 
   const rating = show.vote_average?.toFixed(1);
+  const year = show.first_air_date?.slice(0, 4);
+  const active = hovered || focused;
+
+  function openShow() {
+    router.push(`/tv/${show.id}`);
+  }
 
   return (
     <div
-      onClick={() => router.push(`/tv/${show.id}`)}
+      role="link"
+      tabIndex={0}
+      aria-label={show.name}
+      onClick={openShow}
+      onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return;
+        if (e.key === "Enter") openShow();
+      }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
       style={{
         position: "relative",
-        borderRadius: "6px",
+        width: "160px",
+        flexShrink: 0,
+        background: "var(--surface)",
+        border: `1px solid ${active ? "var(--accent)" : "var(--border)"}`,
+        borderRadius: "var(--radius)",
         overflow: "hidden",
         cursor: "pointer",
-        transition: "transform 0.2s, box-shadow 0.2s",
-        transform: hovered ? "scale(1.05)" : "scale(1)",
-        boxShadow: hovered ? "0 8px 30px rgba(0,0,0,0.8)" : "none",
-        flexShrink: 0,
-        width: "160px",
+        outline: "none",
+        transition: "transform 0.2s, box-shadow 0.2s, border-color 0.2s",
+        transform: active ? "translateY(-4px)" : "none",
+        boxShadow: active ? "0 10px 24px rgba(0,0,0,0.45)" : "none",
       }}
     >
-      <div style={{ position: "relative", width: "160px", height: "240px" }}>
+      {/* Poster */}
+      <div style={{ position: "relative", width: "100%", aspectRatio: "2 / 3" }}>
         <Image
           src={posterUrl}
           alt={show.name}
@@ -49,41 +70,28 @@ export default function TVCard({ show }: TVCardProps) {
         />
       </div>
 
-      {hovered && (
-        <div style={{
-          position: "absolute", inset: 0,
-          background: "linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.4) 60%, transparent 100%)",
-          display: "flex", flexDirection: "column",
-          justifyContent: "flex-end", padding: "12px"
-        }}>
-          <p style={{
-            color: "#ffffff", fontSize: "13px",
-            fontWeight: 600, marginBottom: "4px",
-            overflow: "hidden", textOverflow: "ellipsis",
-            whiteSpace: "nowrap"
-          }}>
-            {show.name}
-          </p>
-          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-            <span style={{ color: "#e50914", fontSize: "12px", fontWeight: 700 }}>
-              ★ {rating}
-            </span>
-            <span style={{ color: "#9ca3af", fontSize: "11px" }}>
-              {show.first_air_date?.slice(0, 4)}
-            </span>
-          </div>
-          <div style={{
-            marginTop: "8px", display: "flex",
-            alignItems: "center", justifyContent: "center",
-            background: "#ffffff", borderRadius: "50%",
-            width: "32px", height: "32px"
-          }}>
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="#000000">
-              <polygon points="5 3 19 12 5 21 5 3"/>
-            </svg>
-          </div>
+      {/* Info — always visible, so it also works on touch screens */}
+      <div style={{ padding: "10px 10px 12px" }}>
+        <p
+          style={{
+            color: "var(--text)", fontSize: "13px", fontWeight: 600,
+            overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
+          }}
+        >
+          {show.name}
+        </p>
+        <div
+          style={{
+            display: "flex", alignItems: "center", justifyContent: "space-between",
+            marginTop: "4px",
+          }}
+        >
+          <span style={{ color: "var(--accent)", fontSize: "12px", fontWeight: 700 }}>
+            ★ {rating}
+          </span>
+          <span style={{ color: "var(--text-dim)", fontSize: "12px" }}>{year}</span>
         </div>
-      )}
+      </div>
     </div>
   );
 }

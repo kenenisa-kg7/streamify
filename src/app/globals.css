@@ -1,5 +1,20 @@
 @import "tailwindcss";
 
+/* ---------- Design tokens: "Marquee" palette ---------- */
+:root {
+  --bg: #0F1C24;
+  --bg-rgb: 15, 28, 36;          /* same as --bg, for rgba() gradients */
+  --surface: #17303A;
+  --border: #27444F;
+  --text: #F3EFE6;
+  --text-dim: #9FB3B8;
+  --accent: #F4C363;
+  --accent-ink: #0F1C24;         /* text color on top of amber */
+  --danger: #E5604D;
+  --radius: 10px;
+}
+
+/* ---------- Base ---------- */
 * {
   margin: 0;
   padding: 0;
@@ -8,36 +23,41 @@
 }
 
 body {
-  background-color: #141414;
-  color: #ffffff;
-  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body), system-ui, sans-serif;
   overflow-x: hidden;
 }
+
+h1, h2, h3, .wordmark { font-family: var(--font-display), Georgia, serif; }
+
+.wordmark { font-weight: 600; letter-spacing: -0.01em; }
+.wordmark em { font-style: italic; color: var(--accent); }
 
 ::-webkit-scrollbar {
   width: 4px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #141414;
+  background: var(--bg);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #e50914;
+  background: var(--accent);
   border-radius: 2px;
 }
+
+/* ---------- Skeleton loading ---------- */
 @keyframes pulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.4;
-  }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
 }
 
 .skeleton-pulse {
   animation: pulse 1.5s ease-in-out infinite;
 }
+
+/* ---------- Toasts ---------- */
 @keyframes toast-in {
   from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -66,13 +86,14 @@ body {
     bottom: 16px;
   }
 }
-/* Shared layout helper: side padding that shrinks on phones */
+
+/* ---------- Layout helper: side padding that shrinks on phones ---------- */
 .page-x {
   padding-left: 48px;
   padding-right: 48px;
 }
 
-/* Navbar */
+/* ---------- Navbar ---------- */
 .nav-bar {
   padding: 16px 48px;
 }
@@ -91,6 +112,27 @@ body {
   display: none;
 }
 
+/* ---------- Hero banner (browse) ---------- */
+.hero-banner { height: 80vh; min-height: 480px; }
+.hero-side-gradient {
+  background: linear-gradient(to right, rgba(var(--bg-rgb), 0.9), transparent 60%);
+}
+.hero-content { bottom: 10%; left: 48px; max-width: 550px; }
+.hero-title { font-size: 48px; }
+.hero-overview { font-size: 16px; }
+.hero-btn { padding: 12px 28px; font-size: 16px; }
+
+/* ---------- Watch / detail page ---------- */
+.watch-topbar { padding: 20px 48px; }
+.watch-hero { height: 70vh; min-height: 480px; }
+.watch-side-gradient {
+  background: linear-gradient(to right, rgba(var(--bg-rgb), 0.9), transparent 60%);
+}
+.watch-content { position: absolute; bottom: 8%; left: 48px; max-width: 600px; z-index: 10; }
+.watch-title { font-size: 44px; }
+.watch-overview { font-size: 16px; }
+
+/* ---------- Phones ---------- */
 @media (max-width: 768px) {
   .page-x {
     padding-left: 16px;
@@ -101,10 +143,7 @@ body {
     padding: 12px 16px;
   }
 
-  .nav-links {
-    display: none;
-  }
-
+  .nav-links,
   .nav-desktop-only {
     display: none;
   }
@@ -118,35 +157,38 @@ body {
     flex-direction: column;
     gap: 16px;
     padding: 16px;
-    background: rgba(20, 20, 20, 0.98);
-    border-top: 1px solid #333;
+    background: rgba(var(--bg-rgb), 0.98);
+    border-top: 1px solid var(--border);
   }
-}
-.hero-banner { height: 80vh; min-height: 480px; }
-.hero-side-gradient { background: linear-gradient(to right, rgba(20,20,20,0.9), transparent 60%); }
-.hero-content { bottom: 10%; left: 48px; max-width: 550px; }
-.hero-title { font-size: 48px; }
-.hero-overview { font-size: 16px; }
-.hero-btn { padding: 12px 28px; font-size: 16px; }
 
-@media (max-width: 768px) {
-  .hero-content { left: 16px; right: 16px; }
+  /* Hero (browse) */
+  .hero-side-gradient {
+    background: linear-gradient(to right, rgba(var(--bg-rgb), 0.9), rgba(var(--bg-rgb), 0.4));
+  }
+  .hero-content { left: 16px; right: 16px; max-width: none; bottom: 8%; }
   .hero-title { font-size: 30px; }
-  .hero-overview { font-size: 14px; }
+  .hero-overview {
+    font-size: 14px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
   .hero-btn { padding: 10px 20px; font-size: 14px; }
-}
-/* Watch page */
-.watch-topbar { padding: 20px 48px; }
-.watch-hero { height: 70vh; min-height: 480px; }
-.watch-side-gradient { background: linear-gradient(to right, rgba(20,20,20,0.9), transparent 60%); }
-.watch-content { position: absolute; bottom: 8%; left: 48px; max-width: 600px; z-index: 10; }
-.watch-title { font-size: 44px; }
-.watch-overview { font-size: 16px; }
 
-@media (max-width: 768px) {
+  /* Watch page */
   .watch-topbar { padding: 14px 16px; }
   .watch-hero { height: auto; min-height: 560px; }
+  .watch-side-gradient {
+    background: linear-gradient(to right, rgba(var(--bg-rgb), 0.9), rgba(var(--bg-rgb), 0.4));
+  }
   .watch-content { left: 16px; right: 16px; max-width: none; bottom: 5%; }
   .watch-title { font-size: 30px; }
-  .watch-overview { font-size: 14px; }
+  .watch-overview {
+    font-size: 14px;
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
 }
