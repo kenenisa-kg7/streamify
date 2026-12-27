@@ -2,7 +2,7 @@
 
 A full-stack movie and TV discovery app. Browse titles from TMDB, watch trailers, save lists for each profile and ask an AI assistant for ideas. Built as a student portfolio project, and not affiliated with Netflix.
 
-**Live demo:** https://YOUR-NEW-ADDRESS.vercel.app
+**Live demo:** https://streamify-keno.vercel.app
 (The first login may take about a minute while the free server wakes up.)
 
 **Backend code:** https://github.com/kenenisa-kg7/streamify-backend

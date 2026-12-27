@@ -74,6 +74,17 @@ const features = [
       </Icon>
     ),
   },
+    {
+    title: "AI picks and movie chat",
+    description:
+      "After signing in, get AI movie suggestions from your watch history, or ask the assistant for ideas.",
+    icon: (
+      <Icon>
+        <path d="M4 5h16v11H9l-5 4z" />
+        <path d="m12 7.5 1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" />
+      </Icon>
+    ),
+  },
 ];
 
 const stack = [
@@ -84,6 +95,7 @@ const stack = [
   "Prisma",
   "PostgreSQL",
   "TMDB API",
+  "Gemini API",
 ];
 
 /* ---------- The one signature element: a cinema ticket ---------- */
