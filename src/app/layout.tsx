@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description:
     "Streamify is a student portfolio project: browse movies and TV shows from TMDB and save them to your own lists. Not affiliated with Netflix.",
   // Add this after you create the property in Google Search Console:
-  // verification: { google: "PASTE_YOUR_CODE_HERE" },
+  // verification: { google: "googlef7f850125fa46c02.html" },
 };
 
 export default function RootLayout({
